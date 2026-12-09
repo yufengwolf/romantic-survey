@@ -7,6 +7,7 @@ import {
   CoupleSummaryCard,
   ActionCards,
   HistoryDeltaCard,
+  PageDecor,
 } from '@/components/results'
 import { FitHeight } from '@/components/ui'
 import {
@@ -302,9 +303,12 @@ export default function ResultsPage() {
         {pages.map((p) => (
           <section
             key={p.key}
-            className="w-full shrink-0 snap-center h-full px-5 py-3"
+            className="relative w-full shrink-0 snap-center h-full px-5 py-3"
           >
-            <FitHeight className="h-full">{p.node}</FitHeight>
+            <PageDecor theme={theme} />
+            <div className="relative z-10 h-full">
+              <FitHeight className="h-full">{p.node}</FitHeight>
+            </div>
           </section>
         ))}
       </div>

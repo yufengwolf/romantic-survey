@@ -10,7 +10,9 @@ function stars(sum: number): string {
 }
 
 /**
- * 生成小红书发布文案（含话题标签与引流链接）
+ * 生成小红书发布文案。
+ * 社交逻辑：先抛「身份标签 + 金句」当钩子（别人愿意截图/对号入座），
+ * 再给可讨论的细节，最后用一句「召唤」把互动引向评论区和 @ 对象，而不是干巴巴的报告结论。
  */
 export function buildShareText(
   story: StoryBundle,
@@ -19,21 +21,20 @@ export function buildShareText(
   const { type, telepathy, highlights, names, combinedSectionScores } = story
   const highlightLine =
     highlights[0]?.kind === 'consensus'
-      ? highlights[0].questionText
-      : `最默契瞬间：「${highlights[0]?.questionText ?? ''}」`
+      ? `连「${highlights[0].questionText}」都想到一块去了`
+      : `最默契的一题：「${highlights[0]?.questionText ?? ''}」`
 
   const dims = sections
     .map((s) => `${s.name.slice(0, 2)}${stars(combinedSectionScores[s.id])}`)
     .join(' ')
 
   return [
-    `💞 和${names.b}测了情侣关系健康度，我们是「${type.name}」`,
+    `和${names.b}测完 25 题，我们是「${type.name}」`,
     `「${type.tagline}」`,
-    `默契指数 ${telepathy.percent}%（${telepathy.levelLabel}）· 25 道题里我们越选越像`,
-    highlightLine,
+    `默契 ${telepathy.percent}% · ${highlightLine}`,
     dims,
     '',
-    `👉 测你们的：${siteUrl(brand)}`,
-    '#情侣测评 #情侣默契 #恋爱日常 #关系测试 #情侣必测',
+    `@你家的那位，来测测你们是哪种 → ${siteUrl(brand)}`,
+    '#情侣测评 #关系类型 #情侣默契 #恋爱日常 #测测你们',
   ].join('\n')
 }

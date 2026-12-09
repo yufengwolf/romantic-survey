@@ -123,6 +123,6 @@ export function buildSoloReport(results: SurveyResults): SoloReport {
       max: s.maxScore,
       tier: tierOf(results.sectionScores[s.id]),
     })),
-    invitationLine: `我是「${STYLES[top.id].name}」，答完才知道爱一个人有这么多维度。`,
+    invitationLine: `我是「${STYLES[top.id].name}」。想知道我们合起来是哪种？让 TA 也来答。`,
   }
 }

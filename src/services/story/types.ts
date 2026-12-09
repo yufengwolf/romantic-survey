@@ -1,17 +1,17 @@
 import type { SectionType } from '@/types'
 
-// 情侣关系类型 ID（12 类）
+// 情侣关系类型 ID（12 类）——注释为展示名，文案以 relationshipType.ts 为准
 export type RelationshipTypeId =
   | 'soulmate'      // 灵魂伴侣型
-  | 'comrade'       // 战友型
+  | 'comrade'       // 同频战友型
   | 'twin_stars'    // 双星型
-  | 'cozy'          // 舒适区型
-  | 'real'          // 真实夫妻型
-  | 'exploring'     // 磨合探索型
-  | 'hardship'      // 患难搭档型
-  | 'rebuild'       // 工地型
-  | 'reboot'        // 重启型
-  | 'pretend_sleep' // 一个装睡型
+  | 'cozy'          // 恒温热恋型
+  | 'real'          // 欢喜冤家型
+  | 'exploring'     // 成长进行型
+  | 'hardship'      // 逆风搭档型
+  | 'rebuild'       // 升级改造型
+  | 'reboot'        // 重新出发型
+  | 'pretend_sleep' // 爱的时差型
   | 'unspoken'      // 闷声守护型
   | 'party'         // 快乐搭子型
 
