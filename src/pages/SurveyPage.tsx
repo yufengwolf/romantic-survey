@@ -85,14 +85,21 @@ export default function SurveyPage() {
     if (!d) setInviteError('邀请链接已失效或格式错误')
   }, [hydrated])
 
-  // 没 participant 也没被 URL 邀请参数接管 → 跳回模式选择
+  // 没 participant 也没被 URL 邀请参数接管 → 根据 mode 决定
   useEffect(() => {
     if (!hydrated) return
     if (inviteError) return
     if (!participant) {
+      // 有 mode（lan/cloud）→ 说明 A 端刚从 ModeSelectPage 进来，
+      // 大概率是 persist hydration 覆盖掉了，自动补 A 身份
+      if (mode === 'lan' || mode === 'cloud') {
+        useSurveyStore.getState().setParticipant('A')
+        return
+      }
+      // 既没 mode 也没 participant → 真的没上下文 → 踢回 mode
       navigate('/mode')
     }
-  }, [hydrated, inviteError, participant, navigate])
+  }, [hydrated, inviteError, participant, mode, navigate])
 
   const currentQuestion = questions[currentIndex]
   const currentAnswer = answers[currentQuestion?.id] as Score | undefined

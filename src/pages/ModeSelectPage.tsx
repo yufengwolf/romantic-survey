@@ -1,10 +1,19 @@
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { useConnectionStore } from '@/store'
+import { useConnectionStore, useSurveyStore, useResultsStore } from '@/store'
 
 export default function ModeSelectPage() {
   const navigate = useNavigate()
   const setMode = useConnectionStore((s) => s.setMode)
+
+  const startSurveyAsA = (mode: 'lan' | 'cloud') => {
+    // 清空残留状态 → 设模式 → 设身份 A → 进答题
+    useSurveyStore.getState().fullReset()
+    useResultsStore.getState().reset()
+    setMode(mode)
+    useSurveyStore.getState().setParticipant('A')
+    navigate('/survey')
+  }
 
   const modes = [
     {
@@ -26,10 +35,7 @@ export default function ModeSelectPage() {
       desc: '同一 WiFi 下 A 答完生成链接，B 扫码接力',
       badge: '同 WiFi',
       badgeCls: 'bg-sky-100 text-sky-600',
-      onClick: () => {
-        setMode('lan')
-        navigate('/survey')
-      },
+      onClick: () => startSurveyAsA('lan'),
     },
     {
       key: 'cloud',
@@ -38,10 +44,7 @@ export default function ModeSelectPage() {
       desc: 'A 答完自动生成链接，发给 B 接力作答',
       badge: '异地情侣',
       badgeCls: 'bg-violet-100 text-violet-600',
-      onClick: () => {
-        setMode('cloud')
-        navigate('/survey')
-      },
+      onClick: () => startSurveyAsA('cloud'),
     },
   ]
 
