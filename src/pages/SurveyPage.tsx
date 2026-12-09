@@ -25,17 +25,22 @@ export default function SurveyPage() {
 
   const [inviteError, setInviteError] = useState<string | null>(null)
 
+  // Zustand persist hydration 状态：只有 localStorage 数据灌完之后，
+  // 我们才能判断 participant / 读取旧 answers 等，否则会和初始值打架
+  const hasHydrated = useSurveyStore((s) => s._hasHydrated)
+
   // ═══════════════════════════════════════════════════════════════════════
   // 邀请链接检测：打开 /survey?a=xxx 时自动带入 A 的答案，切换为 B 身份
-  // 必须在 participant redirect 之前执行，否则会被踢回 /mode
+  // 必须等 hydration 完成后执行，否则 resultsA 判断会不准
   // ═══════════════════════════════════════════════════════════════════════
   useEffect(() => {
+    if (!hasHydrated) return
+
     const decoded = decodeInviteFromSearch(window.location.search)
     if (!decoded) return
 
     // 已有 A 的结果 → 不覆盖（可能是返回重进）
     if (resultsA) {
-      // 只清理 URL 参数，不重复初始化
       const url = new URL(window.location.href)
       url.searchParams.delete('a')
       window.history.replaceState({}, '', url.pathname)
@@ -49,40 +54,32 @@ export default function SurveyPage() {
       setNames({ ...names, a: decoded.nicknameA })
     }
 
-    // 重置答题状态，切到 B
     useSurveyStore.getState().fullReset()
     useSurveyStore.getState().setParticipant('B')
 
-    // 清理 URL 参数，保持后续导航干净
     const url = new URL(window.location.href)
     url.searchParams.delete('a')
     window.history.replaceState({}, '', url.pathname)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [hasHydrated])
 
-  // 如果带了 a=xxx 但解码失败，提示无效
+  // 解析一次 URL 做错误提示（上面成功时会 replaceState 清掉，这里只在真正失败时触发）
   useEffect(() => {
-    if (!inviteError) return
-    // 展示 2.5 秒后跳回首页
-    const t = setTimeout(() => navigate('/mode', { replace: true }), 2500)
-    return () => clearTimeout(t)
-  }, [inviteError, navigate])
-
-  // 解析一次 URL 做错误提示（上面成功时会 replaceState 清掉，这里只在解析失败时触发）
-  useEffect(() => {
+    if (!hasHydrated) return
     const params = new URLSearchParams(window.location.search)
     if (!params.has('a')) return
     const d = decodeInviteFromSearch(window.location.search)
     if (!d) setInviteError('邀请链接已失效或格式错误')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [hasHydrated])
 
-  // 如果没有选择参与者身份，重定向
+  // 没 participant 也没被 URL 邀请参数接管 → 跳回模式选择
   useEffect(() => {
-    if (!participant && !inviteError) {
+    if (!hasHydrated) return
+    if (inviteError) return
+    if (!participant) {
       navigate('/mode')
     }
-  }, [participant, inviteError, navigate])
+  }, [hasHydrated, inviteError, participant, navigate])
 
   const currentQuestion = questions[currentIndex]
   const currentAnswer = answers[currentQuestion?.id] as Score | undefined
@@ -152,7 +149,7 @@ export default function SurveyPage() {
       if (mode === 'local') {
         navigate(resultsB ? '/results' : '/local')
       } else {
-        // 邀请链接接力：A 答完 → 生成链接发给 B
+        // 邀请链接接力：A 答完 → 进 InvitePage 生成链接发给 B
         navigate('/invite')
       }
     } else {
@@ -181,6 +178,15 @@ export default function SurveyPage() {
             重新开始
           </button>
         </div>
+      </div>
+    )
+  }
+
+  // 还在等 Zustand 把 localStorage 数据灌回来 → 渲染 loading，别让任何 effect 提前触发跳转
+  if (!hasHydrated) {
+    return (
+      <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100">
+        <div className="text-sm text-rose-400">加载中…</div>
       </div>
     )
   }

@@ -3,32 +3,22 @@ import { persist } from 'zustand/middleware'
 import type { Score } from '@/types'
 
 interface SurveyState {
-  // 当前参与者 A 或 B
   participant: 'A' | 'B' | null
-  // 当前题目索引
   currentIndex: number
-  // 答案记录 (questionId -> score)
   answers: Record<number, Score>
-  // 是否已完成
   isCompleted: boolean
+  /** persist hydration 是否完成（供 UI 等待再渲染） */
+  _hasHydrated: boolean
 }
 
 interface SurveyActions {
-  // 设置当前参与者
   setParticipant: (p: 'A' | 'B') => void
-  // 设置答案
   setAnswer: (questionId: number, score: Score) => void
-  // 下一题
   nextQuestion: () => void
-  // 上一题
   prevQuestion: () => void
-  // 跳转到指定题目
   goToQuestion: (index: number) => void
-  // 标记完成
   complete: () => void
-  // 重置当前参与者的答题
   reset: () => void
-  // 完全重置（两人都重置）
   fullReset: () => void
 }
 
@@ -39,6 +29,7 @@ const initialState: SurveyState = {
   currentIndex: 0,
   answers: {},
   isCompleted: false,
+  _hasHydrated: false,
 }
 
 export const useSurveyStore = create<SurveyStore>()(
@@ -81,12 +72,17 @@ export const useSurveyStore = create<SurveyStore>()(
     }),
     {
       name: 'survey-storage',
+      // 只持久化业务字段，hydration 标志位不存
       partialize: (state) => ({
         participant: state.participant,
         currentIndex: state.currentIndex,
         answers: state.answers,
         isCompleted: state.isCompleted,
       }),
+      onRehydrateStorage: () => (state) => {
+        // localStorage 数据灌入完成后再置 true
+        state && useSurveyStore.setState({ _hasHydrated: true })
+      },
     }
   )
 )

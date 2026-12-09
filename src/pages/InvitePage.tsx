@@ -11,16 +11,26 @@ export default function InvitePage() {
   const answers = useSurveyStore((s) => s.answers)
   const participant = useSurveyStore((s) => s.participant)
   const names = useResultsStore((s) => s.names)
+  const hasHydrated = useSurveyStore((s) => s._hasHydrated)
 
   const [copied, setCopied] = useState(false)
   const [shareTip, setShareTip] = useState<string | null>(null)
 
-  // 防御：没答完就进来 → 踢回首页
+  // 防御：没答完就进来 → 踢回首页（等 hydration 完成后再判断）
   useEffect(() => {
+    if (!hasHydrated) return
     if (!participant || !isAllAnswered(answers)) {
       navigate('/mode', { replace: true })
     }
-  }, [participant, answers, navigate])
+  }, [hasHydrated, participant, answers, navigate])
+
+  if (!hasHydrated) {
+    return (
+      <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100">
+        <div className="text-sm text-rose-400">加载中…</div>
+      </div>
+    )
+  }
 
   const inviteUrl = useMemo(() => {
     if (!isAllAnswered(answers)) return ''
