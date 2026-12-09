@@ -110,7 +110,7 @@ export function decodeInviteFromSearch(search: string): DecodedInvite | null {
   return a ? decodeInvite(a) : null
 }
 
-/** 生成带邀请参数的完整 URL（当前 origin + path） */
+/** 生成带邀请参数的完整 URL（当前 origin + Vite base + path） */
 export function buildInviteUrl(
   answers: Record<number, Score>,
   nickname = '',
@@ -118,7 +118,10 @@ export function buildInviteUrl(
   path = '/survey',
 ): string {
   const token = encodeInvite(answers, nickname, mode)
-  const url = new URL(path, window.location.origin)
+  // 必须用 import.meta.env.BASE_URL 拼 —— Vite 配置了 base='/companion-survey/'
+  // 如果只拿 window.location.origin，生成的 URL 会丢掉子路径前缀
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const url = new URL(`${base}${path}`, window.location.origin)
   url.searchParams.set('a', token)
   url.searchParams.set('m', mode)
   return url.toString()
