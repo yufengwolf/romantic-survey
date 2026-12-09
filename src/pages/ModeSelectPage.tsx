@@ -8,17 +8,19 @@ export default function ModeSelectPage() {
   const navigate = useNavigate()
   const setMode = useConnectionStore((s) => s.setMode)
 
-  // 身份选择面板：mode=lan | cloud 时弹出
-  const [pickingGender, setPickingGender] = useState<'lan' | 'cloud' | null>(null)
+  // 身份选择面板：三种模式都弹
+  const [pickingGender, setPickingGender] = useState<'local' | 'lan' | 'cloud' | null>(null)
 
-  const startSurveyAs = (mode: 'lan' | 'cloud', gender: Gender) => {
+  const startSurveyAs = (mode: 'local' | 'lan' | 'cloud', gender: Gender) => {
     useSurveyStore.getState().fullReset()
     useResultsStore.getState().reset()
     setMode(mode)
     useSurveyStore.getState().setParticipant(gender)
     setPickingGender(null)
-    // 通过 navigate state 传 gender，防止 SurveyPage persist hydration 覆盖
-    navigate('/survey', { state: { gender } })
+    // local 模式需要 navigate('/local') 以便一方答完后进换人中间态
+    // lan/cloud 直接进 /survey，答完进 InvitePage
+    const path = mode === 'local' ? '/local' : '/survey'
+    navigate(path, { state: { gender } })
   }
 
   const modes = [
@@ -29,10 +31,7 @@ export default function ModeSelectPage() {
       desc: '共用一台手机，轮流答题',
       badge: '推荐',
       badgeCls: 'bg-rose-100 text-rose-600',
-      onClick: () => {
-        setMode('local')
-        navigate('/local')
-      },
+      onClick: () => setPickingGender('local'),
     },
     {
       key: 'lan',
@@ -97,7 +96,7 @@ export default function ModeSelectPage() {
         </div>
       </div>
 
-      {/* 身份选择面板：点 LAN/cloud 后弹出 */}
+      {/* 身份选择面板：三种模式都弹 */}
       <AnimatePresence>
         {pickingGender && (
           <motion.div
@@ -117,7 +116,7 @@ export default function ModeSelectPage() {
             >
               <div className="flex items-center justify-between mb-5">
                 <h3 className="text-base font-semibold text-slate-900">
-                  你是哪位开始答题？
+                  谁先拿手机答题？
                 </h3>
                 <button
                   onClick={() => setPickingGender(null)}

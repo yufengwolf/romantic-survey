@@ -95,14 +95,11 @@ export default function SurveyPage() {
     if (!hydrated) return
     if (inviteError) return
     if (!participant) {
-      // 有 mode（lan/cloud）→ 说明发起方刚从 ModeSelectPage 进来，
-      // persist hydration 把 setParticipant 覆盖了。
-      // 优先用 navigate state 里的 gender（用户刚选的），兜底 'A'
-      if (mode === 'lan' || mode === 'cloud') {
+      // 有 mode 说明从 ModeSelectPage 进来 → setParticipant 大概率被 persist hydration 覆盖了
+      if (mode === 'local' || mode === 'lan' || mode === 'cloud') {
         useSurveyStore.getState().setParticipant(stateGender ?? 'A')
         return
       }
-      // 既没 mode 也没 participant → 真的没上下文 → 踢回 mode
       navigate('/mode')
     }
   }, [hydrated, inviteError, participant, mode, stateGender, navigate])
