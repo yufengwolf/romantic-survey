@@ -8,9 +8,9 @@ export default defineConfig({
   server: {
     // 监听所有网卡，手机同 WiFi 下可用 Network 地址预览
     host: true,
-    // HTTPS 必需 —— getUserMedia() 在非 HTTPS 下被浏览器安全策略拒绝
-    // 自签名证书；首次用 http 打开会在控制台提示换 https 也行
-    https: true,
+    // dev 环境跑 HTTP 稳定；localhost 是浏览器"可信上下文"，PC 端摄像头不需要 HTTPS
+    // 手机端 LAN 访问时 getUserMedia 会被拒绝，这时候手动复制粘贴 offer/answer 码就好
+    // 生产部署（Cloudflare Pages / Netlify）自带 HTTPS，扫码自然能用
     port: 5173,
   },
   resolve: {
