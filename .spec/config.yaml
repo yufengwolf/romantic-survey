@@ -1,9 +1,0 @@
-# Spec Kit Configuration
-# https://github.com/github/spec-kit
-
-project:
-  name: companion-survey
-  description: 情侣关系健康度测评 - 静态网页应用
-
-ai_assistant: claude
-script_type: sh
