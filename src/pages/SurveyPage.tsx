@@ -61,7 +61,8 @@ export default function SurveyPage() {
 
     const resultsFromA = calculateResults(decoded.answers)
     setResultsA(resultsFromA)
-    setMode('cloud')
+    // 从 URL 参数读取来源模式（lan=同 WiFi 免费 / cloud=异地接力）
+    setMode(decoded.mode)
     if (decoded.nicknameA && decoded.nicknameA !== 'A') {
       setNames({ ...names, a: decoded.nicknameA })
     }

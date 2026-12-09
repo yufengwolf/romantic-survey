@@ -23,12 +23,12 @@ export default function ModeSelectPage() {
       key: 'lan',
       icon: '📡',
       title: '局域网直连',
-      desc: '同一 WiFi，两台手机交换连接码作答',
-      badge: '无需服务器',
+      desc: '同一 WiFi 下 A 答完生成链接，B 扫码接力',
+      badge: '同 WiFi',
       badgeCls: 'bg-sky-100 text-sky-600',
       onClick: () => {
         setMode('lan')
-        navigate('/lan')
+        navigate('/survey')
       },
     },
     {

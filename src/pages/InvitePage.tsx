@@ -11,6 +11,7 @@ export default function InvitePage() {
   const answers = useSurveyStore((s) => s.answers)
   const participant = useSurveyStore((s) => s.participant)
   const names = useResultsStore((s) => s.names)
+  const mode = useConnectionStore((s) => s.mode)
 
   const [copied, setCopied] = useState(false)
   const [shareTip, setShareTip] = useState<string | null>(null)
@@ -47,8 +48,10 @@ export default function InvitePage() {
 
   const inviteUrl = useMemo(() => {
     if (!isAllAnswered(answers)) return ''
-    return buildInviteUrl(answers, names.a)
-  }, [answers, names.a])
+    // 只有 lan/cloud 会进 InvitePage（local 跳 LocalModePage）
+    const m = mode === 'lan' ? 'lan' : 'cloud'
+    return buildInviteUrl(answers, names.a, m)
+  }, [answers, names.a, mode])
 
   const handleCopy = async () => {
     if (!inviteUrl) return
@@ -105,13 +108,27 @@ export default function InvitePage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-6"
         >
-          <div className="text-4xl mb-3">💗</div>
-          <h1 className="text-2xl font-bold text-rose-950 mb-1">
-            完成啦，把 TA 请来接力吧
-          </h1>
-          <p className="text-sm text-rose-400">
-            {names.a} 的 25 题答案已经打包进链接，发给 TA 就能接着答
-          </p>
+          {mode === 'lan' ? (
+            <>
+              <div className="text-4xl mb-3">📡</div>
+              <h1 className="text-2xl font-bold text-rose-950 mb-1">
+                同 WiFi 下，叫 TA 扫一下就能接力
+              </h1>
+              <p className="text-sm text-rose-400">
+                两台手机在同一局域网，{names.a} 的答案已打包进链接
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="text-4xl mb-3">💗</div>
+              <h1 className="text-2xl font-bold text-rose-950 mb-1">
+                完成啦，把 TA 请来接力吧
+              </h1>
+              <p className="text-sm text-rose-400">
+                {names.a} 的 25 题答案已经打包进链接，发给 TA 就能接着答
+              </p>
+            </>
+          )}
         </motion.div>
 
         {/* 二维码卡 */}

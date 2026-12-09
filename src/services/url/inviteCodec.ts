@@ -3,15 +3,19 @@ import type { Score } from '@/types'
 /**
  * 邀请链接编解码
  * ────────────────
- * 临时方案：A 答完后把答案塞进 URL 参数 `?a=xxx`，B 打开即自动带入。
- * 后续付费 Worker 只需在外层替换 encode/decode 内部实现（加签名校验），
- * 上层业务代码零改动。
+ * A 答完后把答案 + 模式打包进 URL 参数，B 打开即自动带入。
+ *
+ * 两个版本区分：
+ *   ?a=xxx&m=lan   局域网模式（同 WiFi，免费）
+ *   ?a=xxx&m=cloud  云端接力模式（异地，后续付费 Worker 校验）
  *
  * Payload 结构（v=1）：
- *   { v: 1, s: "123421...(25字符)", n?: "昵称" }
+ *   { v: 1, s: "123421...(25字符)", n?: "昵称", m?: "lan" | "cloud" }
  *
  * 字符集：base64url（无 padding、-/_ 替换 +//）
  */
+
+export type InviteMode = 'lan' | 'cloud'
 
 export interface InvitePayload {
   v: 1
@@ -19,17 +23,19 @@ export interface InvitePayload {
   s: string
   /** A 的昵称（可选） */
   n?: string
+  /** 来源模式：lan=同 WiFi 免费，cloud=异地接力（后续付费校验） */
+  m?: InviteMode
 }
 
 export interface DecodedInvite {
   answers: Record<number, Score>
   nicknameA: string
+  mode: InviteMode
 }
 
 const CURRENT_VERSION = 1
 
 function toBase64url(str: string): string {
-  // btoa 只接受 Latin-1，这里把非 ASCII 码也安全处理
   const bytes = new TextEncoder().encode(str)
   let binary = ''
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
@@ -53,19 +59,14 @@ function fromBase64url(b64: string): string {
 export function encodeInvite(
   answers: Record<number, Score>,
   nickname = '',
+  mode: InviteMode = 'cloud',
 ): string {
-  // 按题目 id 1..25 顺序取 score → '1'..'4'
   const chars: string[] = []
   for (let id = 1; id <= 25; id++) {
     const s = answers[id]
-    if (s === undefined) {
-      // 允许未答（防御性），用 '0' 占位
-      chars.push('0')
-    } else {
-      chars.push(String(s))
-    }
+    chars.push(s === undefined ? '0' : String(s))
   }
-  const payload: InvitePayload = { v: CURRENT_VERSION, s: chars.join('') }
+  const payload: InvitePayload = { v: CURRENT_VERSION, s: chars.join(''), m: mode }
   if (nickname) payload.n = nickname
   const json = JSON.stringify(payload)
   return toBase64url(json)
@@ -83,16 +84,19 @@ export function decodeInvite(encoded: string): DecodedInvite | null {
 
     if (payload.v !== CURRENT_VERSION) return null
     if (typeof payload.s !== 'string' || payload.s.length !== 25) return null
-    if (!/^[1-4]+$/.test(payload.s)) return null
+    if (!/^[0-4]+$/.test(payload.s)) return null
 
     const answers: Record<number, Score> = {}
     for (let i = 0; i < 25; i++) {
-      const score = Number(payload.s[i]) as Score
-      answers[i + 1] = score
+      const ch = payload.s[i]
+      if (ch === '0') continue // 允许未答占位（防御性）
+      answers[i + 1] = Number(ch) as Score
     }
+    const mode: InviteMode = payload.m === 'lan' ? 'lan' : 'cloud'
     return {
       answers,
       nicknameA: typeof payload.n === 'string' ? payload.n : 'A',
+      mode,
     }
   } catch {
     return null
@@ -110,10 +114,12 @@ export function decodeInviteFromSearch(search: string): DecodedInvite | null {
 export function buildInviteUrl(
   answers: Record<number, Score>,
   nickname = '',
+  mode: InviteMode = 'cloud',
   path = '/survey',
 ): string {
-  const token = encodeInvite(answers, nickname)
+  const token = encodeInvite(answers, nickname, mode)
   const url = new URL(path, window.location.origin)
   url.searchParams.set('a', token)
+  url.searchParams.set('m', mode)
   return url.toString()
 }
