@@ -61,11 +61,6 @@ export function QuestionCard({
       transition={{ duration: 0.25 }}
       className="w-full flex flex-col min-h-0 flex-1"
     >
-      {/* 题号 */}
-      <div className={clsx('text-sm mb-2 shrink-0', t.textLabel)}>
-        第 {questionNumber} / {totalQuestions} 题
-      </div>
-
       {/* 题目内容 */}
       <h2 className={clsx('text-xl md:text-2xl font-semibold leading-relaxed mb-6 shrink-0', t.textTitle)}>
         {question.text}

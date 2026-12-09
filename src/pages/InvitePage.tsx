@@ -30,13 +30,14 @@ export default function InvitePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 防御：没答完就进来 → 踢回首页
+  // 防御：没答完 或 没邀请接力的 mode → 踢回 mode 选择
   useEffect(() => {
     if (!hydrated) return
-    if (!participant || !isAllAnswered(answers)) {
+    const isInviteMode = mode === 'lan' || mode === 'cloud'
+    if (!participant || !isAllAnswered(answers) || !isInviteMode) {
       navigate('/mode', { replace: true })
     }
-  }, [hydrated, participant, answers, navigate])
+  }, [hydrated, participant, answers, mode, navigate])
 
   if (!hydrated) {
     return (

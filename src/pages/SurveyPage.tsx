@@ -188,22 +188,30 @@ export default function SurveyPage() {
     }
 
     const results = calculateResults(answers)
+    const isLocal = mode === 'local'
 
     if (participant === 'A') {
       setResultsA(results)
-      if (mode === 'local') {
+      if (isLocal) {
         navigate(resultsB ? '/results' : '/local')
       } else {
-        // 邀请链接接力：A 答完 → 进 InvitePage 生成链接发给 B
+        // 邀请接力：A 先答完 → 进 InvitePage 生成链接发给 B
         navigate('/invite')
       }
     } else {
       setResultsB(results)
-      // B 答完：只要 A 的结果已在（本地换人 或 URL 接力），直接看结果
-      if (mode === 'local' && !resultsA) {
-        navigate('/local')
+      if (isLocal) {
+        // 本地换人模式：A 的 results 已存在 → 直接看结果
+        navigate(resultsA ? '/results' : '/local')
       } else {
-        navigate('/results')
+        // 邀请接力：B 答完
+        if (resultsA) {
+          // A 已经答完 → 直接生成结果
+          navigate('/results')
+        } else {
+          // 极少情况：B 先发起了邀请（理论上谁都可以先答）→ 生成链接发给 A
+          navigate('/invite')
+        }
       }
     }
   }
@@ -258,7 +266,8 @@ export default function SurveyPage() {
       <div className="flex-1 min-h-0 w-full max-w-md mx-auto px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col">
         {/* 顶部：身份 + 当前维度 + 退出 + 进度 */}
         <div className="shrink-0 mb-4">
-          <div className="flex items-center justify-between mb-3">
+          {/* 给 MusicControl（fixed top-4 right-4 z-50）留空间，防止退出按钮被挡住 */}
+          <div className="flex items-center justify-between mb-3 pr-12">
             <span className={`text-sm font-medium ${theme.textSoft}`}>
               {participant === 'A' ? names.a : names.b} 正在答题
               {participant === 'B' && resultsA && (
