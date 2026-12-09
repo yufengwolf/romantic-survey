@@ -136,7 +136,7 @@ export default function ResultsPage() {
         <h1 className={`font-semibold ${theme.page.text}`}>
           {names.a || 'A'} ♥ {names.b || 'B'}
         </h1>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 mr-10">
           <button
             onClick={() => setPosterOpen(true)}
             className={`h-9 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 ${theme.page.primaryBtn}`}

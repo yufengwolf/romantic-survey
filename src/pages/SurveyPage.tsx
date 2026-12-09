@@ -251,8 +251,8 @@ export default function SurveyPage() {
       <div className="flex-1 min-h-0 w-full max-w-md mx-auto px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col">
         {/* 顶部：身份 + 当前维度 + 退出 + 进度 */}
         <div className="shrink-0 mb-4">
-          {/* 给 MusicControl（fixed top-4 right-4 z-50）留空间，防止退出按钮被挡住 */}
-          <div className="flex items-center justify-between mb-3 pr-12">
+          {/* 给右上角 MusicControl 留空间，防止退出按钮被挡住 */}
+          <div className="flex items-center justify-between mb-3 pr-14">
             <span className={`text-sm font-medium ${theme.textSoft}`}>
               {participant === 'A' ? names.a : names.b} 正在答题
               {participant === 'B' && resultsA && (

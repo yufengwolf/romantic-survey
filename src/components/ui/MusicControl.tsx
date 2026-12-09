@@ -99,8 +99,8 @@ export function MusicControl() {
         transition={{ delay: 0.5, duration: 0.3 }}
         onClick={handleToggle}
         className={clsx(
-          'fixed top-4 right-4 z-50',
-          'w-10 h-10 rounded-full',
+          'fixed top-3 right-3 z-50',
+          'w-9 h-9 rounded-full',
           'flex items-center justify-center',
           'shadow-md transition-colors duration-300',
           !isLoaded && 'opacity-50',
