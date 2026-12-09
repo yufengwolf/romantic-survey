@@ -20,11 +20,23 @@ export default function ModeSelectPage() {
       },
     },
     {
+      key: 'lan',
+      icon: '📡',
+      title: '局域网直连',
+      desc: '同一 WiFi，两台手机交换连接码作答',
+      badge: '无需服务器',
+      badgeCls: 'bg-sky-100 text-sky-600',
+      onClick: () => {
+        setMode('lan')
+        navigate('/lan')
+      },
+    },
+    {
       key: 'cloud',
       icon: '🔗',
       title: '邀请链接接力',
-      desc: 'A 答完自动生成邀请链接，发给 B 接力作答',
-      badge: '无需服务器',
+      desc: 'A 答完自动生成链接，发给 B 接力作答',
+      badge: '异地情侣',
       badgeCls: 'bg-violet-100 text-violet-600',
       onClick: () => {
         setMode('cloud')
@@ -54,7 +66,7 @@ export default function ModeSelectPage() {
         >
           选择答题方式
         </motion.h1>
-        <p className="text-sm text-rose-400 mb-8">两种方式的结果分析完全一致</p>
+        <p className="text-sm text-rose-400 mb-8">三种方式的结果分析完全一致</p>
 
         <div className="space-y-4">
           {modes.map((m, i) => (

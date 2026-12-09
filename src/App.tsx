@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import ModeSelectPage from './pages/ModeSelectPage'
 import LocalModePage from './pages/LocalModePage'
+import LANModePage from './pages/LANModePage'
 import SurveyPage from './pages/SurveyPage'
 import InvitePage from './pages/InvitePage'
 import ResultsPage from './pages/ResultsPage'
@@ -14,6 +15,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/mode" element={<ModeSelectPage />} />
         <Route path="/local" element={<LocalModePage />} />
+        <Route path="/lan" element={<LANModePage />} />
         <Route path="/survey" element={<SurveyPage />} />
         <Route path="/invite" element={<InvitePage />} />
         <Route path="/results" element={<ResultsPage />} />
