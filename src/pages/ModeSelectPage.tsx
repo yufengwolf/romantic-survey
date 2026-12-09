@@ -132,17 +132,17 @@ export default function ModeSelectPage() {
               <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => startSurveyAs(pickingGender, 'A')}
-                  className="h-16 rounded-2xl bg-gradient-to-br from-rose-100 to-pink-100 border border-rose-200 hover:border-rose-400 flex flex-col items-center justify-center"
-                >
-                  <div className="text-2xl mb-1">💗</div>
-                  <div className="text-xs font-medium text-rose-700">我是女生，先答</div>
-                </button>
-                <button
-                  onClick={() => startSurveyAs(pickingGender, 'B')}
                   className="h-16 rounded-2xl bg-gradient-to-br from-sky-100 to-indigo-100 border border-sky-200 hover:border-sky-400 flex flex-col items-center justify-center"
                 >
                   <div className="text-2xl mb-1">💙</div>
                   <div className="text-xs font-medium text-sky-700">我是男生，先答</div>
+                </button>
+                <button
+                  onClick={() => startSurveyAs(pickingGender, 'B')}
+                  className="h-16 rounded-2xl bg-gradient-to-br from-rose-100 to-pink-100 border border-rose-200 hover:border-rose-400 flex flex-col items-center justify-center"
+                >
+                  <div className="text-2xl mb-1">💗</div>
+                  <div className="text-xs font-medium text-rose-700">我是女生，先答</div>
                 </button>
               </div>
             </motion.div>

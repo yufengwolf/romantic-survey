@@ -107,8 +107,8 @@ export default function SurveyPage() {
     }
   }, [hydrated, inviteError, participant, mode, stateGender, navigate])
 
-  // ═══ 主题：A=女生粉 / B=男生蓝 ═══
-  const variant: ThemeVariant = participant === 'B' ? 'male' : 'female'
+  // ═══ 主题：A=男生蓝 / B=女生粉 ═══
+  const variant: ThemeVariant = participant === 'A' ? 'male' : 'female'
   const theme = variant === 'male'
     ? {
         bg: 'bg-gradient-to-b from-sky-50 via-indigo-50 to-sky-100',

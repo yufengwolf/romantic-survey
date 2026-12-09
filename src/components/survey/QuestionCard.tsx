@@ -14,7 +14,7 @@ interface QuestionCardProps {
   variant?: ThemeVariant
 }
 
-// 两种主题色：female=A=rose 粉，male=B=sky 蓝
+// 两种主题色：male=A=男生蓝，female=B=女生粉
 const THEMES: Record<ThemeVariant, Record<string, string>> = {
   female: {
     textLabel: 'text-rose-400',

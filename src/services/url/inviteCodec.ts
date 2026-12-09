@@ -15,7 +15,7 @@ import type { Score } from '@/types'
  */
 
 export type InviteMode = 'lan' | 'cloud'
-export type Gender = 'A' | 'B'  // A=女生(粉), B=男生(蓝)
+export type Gender = 'A' | 'B'  // A=男生(蓝), B=女生(粉)
 
 export interface InvitePayload {
   v: 2
@@ -25,7 +25,7 @@ export interface InvitePayload {
   n?: string
   /** 来源模式：lan=同 WiFi 免费，cloud=异地接力（后续付费校验） */
   m?: InviteMode
-  /** 发起方身份：A=女生/粉，B=男生/蓝，对方自动走相反身份 */
+  /** 发起方身份：A=男生/蓝，B=女生/粉，对方自动走相反身份 */
   i?: Gender
 }
 
