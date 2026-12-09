@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { QuestionCard, MiniProgress } from '@/components/survey'
+import type { ThemeVariant } from '@/components/survey/QuestionCard'
 import { useSurveyStore, useResultsStore, useConnectionStore } from '@/store'
 import { questions, getSectionByQuestionId } from '@/data/questions'
 import { calculateResults, isAllAnswered } from '@/services/survey/ScoreCalculator'
-import { decodeInviteFromSearch } from '@/services/url/inviteCodec'
+import { decodeInviteFromSearch, type Gender } from '@/services/url/inviteCodec'
 import type { Score } from '@/types'
 
 export default function SurveyPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  // 发起方从 ModeSelectPage 进来时，navigate state 里带了 gender
+  const stateGender = (location.state as { gender?: Gender } | null)?.gender
   const {
     participant,
     currentIndex,
@@ -68,7 +72,8 @@ export default function SurveyPage() {
     }
 
     useSurveyStore.getState().fullReset()
-    useSurveyStore.getState().setParticipant('B')
+    // 发起方是 A 就自动走 B，发起方是 B 就自动走 A
+    useSurveyStore.getState().setParticipant(decoded.receiverGender)
 
     const url = new URL(window.location.href)
     url.searchParams.delete('a')
@@ -90,16 +95,39 @@ export default function SurveyPage() {
     if (!hydrated) return
     if (inviteError) return
     if (!participant) {
-      // 有 mode（lan/cloud）→ 说明 A 端刚从 ModeSelectPage 进来，
-      // 大概率是 persist hydration 覆盖掉了，自动补 A 身份
+      // 有 mode（lan/cloud）→ 说明发起方刚从 ModeSelectPage 进来，
+      // persist hydration 把 setParticipant 覆盖了。
+      // 优先用 navigate state 里的 gender（用户刚选的），兜底 'A'
       if (mode === 'lan' || mode === 'cloud') {
-        useSurveyStore.getState().setParticipant('A')
+        useSurveyStore.getState().setParticipant(stateGender ?? 'A')
         return
       }
       // 既没 mode 也没 participant → 真的没上下文 → 踢回 mode
       navigate('/mode')
     }
-  }, [hydrated, inviteError, participant, mode, navigate])
+  }, [hydrated, inviteError, participant, mode, stateGender, navigate])
+
+  // ═══ 主题：A=女生粉 / B=男生蓝 ═══
+  const variant: ThemeVariant = participant === 'B' ? 'male' : 'female'
+  const theme = variant === 'male'
+    ? {
+        bg: 'bg-gradient-to-b from-sky-50 via-indigo-50 to-sky-100',
+        textSoft: 'text-sky-500',
+        textMuted: 'text-sky-400',
+        textDim: 'text-sky-300',
+        badgeBg: 'bg-sky-100 text-sky-600',
+        btnPrimary: 'from-sky-400 to-indigo-400 text-white shadow-sky-200',
+        btnSecondary: 'border-2 border-sky-200 text-sky-500',
+      }
+    : {
+        bg: 'bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100',
+        textSoft: 'text-rose-500',
+        textMuted: 'text-rose-400',
+        textDim: 'text-rose-300',
+        badgeBg: 'bg-rose-100 text-rose-600',
+        btnPrimary: 'from-rose-400 to-pink-400 text-white shadow-rose-200',
+        btnSecondary: 'border-2 border-rose-200 text-rose-500',
+      }
 
   const currentQuestion = questions[currentIndex]
   const currentAnswer = answers[currentQuestion?.id] as Score | undefined
@@ -229,12 +257,12 @@ export default function SurveyPage() {
   }
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col">
+    <div className={`h-[100dvh] overflow-hidden ${theme.bg} flex flex-col`}>
       <div className="flex-1 min-h-0 w-full max-w-md mx-auto px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col">
         {/* 顶部：身份 + 当前维度 + 退出 + 进度 */}
         <div className="shrink-0 mb-4">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-sm text-rose-500 font-medium">
+            <span className={`text-sm font-medium ${theme.textSoft}`}>
               {participant === 'A' ? names.a : names.b} 正在答题
               {participant === 'B' && resultsA && (
                 <span className="ml-1 text-[11px] text-violet-400">
@@ -246,17 +274,17 @@ export default function SurveyPage() {
               onClick={() =>
                 navigate(mode === 'local' ? '/local' : '/mode')
               }
-              className="text-sm text-rose-400 min-h-[44px] px-1 -mr-1"
+              className={`text-sm min-h-[44px] px-1 -mr-1 ${theme.textMuted}`}
             >
               退出
             </button>
           </div>
           {currentSection && (
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-600">
+              <span className={`text-[10px] px-2 py-0.5 rounded-full ${theme.badgeBg}`}>
                 维度 {currentSection.name}
               </span>
-              <span className="text-[11px] text-rose-300">
+              <span className={`text-[11px] ${theme.textDim}`}>
                 {currentSection.description}
               </span>
             </div>
@@ -274,6 +302,7 @@ export default function SurveyPage() {
               totalQuestions={questions.length}
               selectedScore={currentAnswer}
               onSelectScore={handleSelectScore}
+              variant={variant}
             />
           </AnimatePresence>
         </div>
@@ -286,21 +315,21 @@ export default function SurveyPage() {
               prevQuestion()
             }}
             disabled={currentIndex === 0}
-            className="flex-1 h-12 rounded-2xl border-2 border-rose-200 text-rose-500 font-medium disabled:opacity-40"
+            className={`flex-1 h-12 rounded-2xl font-medium disabled:opacity-40 ${theme.btnSecondary}`}
           >
             上一题
           </button>
           <button
             onClick={handleNext}
             disabled={!canGoNext}
-            className="flex-1 h-12 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-400 text-white font-semibold disabled:opacity-40"
+            className={`flex-1 h-12 rounded-2xl bg-gradient-to-r font-semibold disabled:opacity-40 shadow-lg ${theme.btnPrimary}`}
           >
             {isLastQuestion ? '完成答题' : '下一题'}
           </button>
         </div>
 
         {/* 桌面快捷键提示 */}
-        <p className="hidden md:block shrink-0 text-center text-xs text-rose-300 mt-3">
+        <p className={`hidden md:block shrink-0 text-center text-xs mt-3 ${theme.textDim}`}>
           提示：点击选项会自动进入下一题；按数字键 1-4 可快速选择评分
         </p>
       </div>

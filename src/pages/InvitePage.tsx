@@ -47,11 +47,12 @@ export default function InvitePage() {
   }
 
   const inviteUrl = useMemo(() => {
-    if (!isAllAnswered(answers)) return ''
+    if (!isAllAnswered(answers) || !participant) return ''
     // 只有 lan/cloud 会进 InvitePage（local 跳 LocalModePage）
     const m = mode === 'lan' ? 'lan' : 'cloud'
-    return buildInviteUrl(answers, names.a, m)
-  }, [answers, names.a, mode])
+    // participant 就是发起方身份 → 对方自动走相反身份
+    return buildInviteUrl(answers, names.a, m, participant)
+  }, [answers, names.a, mode, participant])
 
   const handleCopy = async () => {
     if (!inviteUrl) return

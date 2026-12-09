@@ -1,18 +1,24 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useConnectionStore, useSurveyStore, useResultsStore } from '@/store'
+import type { Gender } from '@/services/url/inviteCodec'
 
 export default function ModeSelectPage() {
   const navigate = useNavigate()
   const setMode = useConnectionStore((s) => s.setMode)
 
-  const startSurveyAsA = (mode: 'lan' | 'cloud') => {
-    // 清空残留状态 → 设模式 → 设身份 A → 进答题
+  // 身份选择面板：mode=lan | cloud 时弹出
+  const [pickingGender, setPickingGender] = useState<'lan' | 'cloud' | null>(null)
+
+  const startSurveyAs = (mode: 'lan' | 'cloud', gender: Gender) => {
     useSurveyStore.getState().fullReset()
     useResultsStore.getState().reset()
     setMode(mode)
-    useSurveyStore.getState().setParticipant('A')
-    navigate('/survey')
+    useSurveyStore.getState().setParticipant(gender)
+    setPickingGender(null)
+    // 通过 navigate state 传 gender，防止 SurveyPage persist hydration 覆盖
+    navigate('/survey', { state: { gender } })
   }
 
   const modes = [
@@ -35,7 +41,7 @@ export default function ModeSelectPage() {
       desc: '同一 WiFi 下 A 答完生成链接，B 扫码接力',
       badge: '同 WiFi',
       badgeCls: 'bg-sky-100 text-sky-600',
-      onClick: () => startSurveyAsA('lan'),
+      onClick: () => setPickingGender('lan'),
     },
     {
       key: 'cloud',
@@ -44,32 +50,21 @@ export default function ModeSelectPage() {
       desc: 'A 答完自动生成链接，发给 B 接力作答',
       badge: '异地情侣',
       badgeCls: 'bg-violet-100 text-violet-600',
-      onClick: () => startSurveyAsA('cloud'),
+      onClick: () => setPickingGender('cloud'),
     },
   ]
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col justify-center px-6">
+    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col justify-center px-6 relative">
       <div className="w-full max-w-sm mx-auto">
-        {/* 返回 */}
-        <button
-          onClick={() => navigate('/')}
-          className="flex items-center gap-1 text-sm text-rose-400 mb-6 min-h-[44px]"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          返回
-        </button>
-
         <motion.h1
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-2xl font-bold text-rose-950 mb-1"
+          className="text-2xl font-bold text-rose-950 mb-1 text-center"
         >
           选择答题方式
         </motion.h1>
-        <p className="text-sm text-rose-400 mb-8">三种方式的结果分析完全一致</p>
+        <p className="text-sm text-rose-400 mb-8 text-center">三种方式的结果分析完全一致</p>
 
         <div className="space-y-4">
           {modes.map((m, i) => (
@@ -101,6 +96,59 @@ export default function ModeSelectPage() {
           ))}
         </div>
       </div>
+
+      {/* 身份选择面板：点 LAN/cloud 后弹出 */}
+      <AnimatePresence>
+        {pickingGender && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-30 flex items-end sm:items-center justify-center bg-black/40"
+            onClick={() => setPickingGender(null)}
+          >
+            <motion.div
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 40, opacity: 0 }}
+              transition={{ type: 'spring', damping: 24 }}
+              className="w-full max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-5">
+                <h3 className="text-base font-semibold text-slate-900">
+                  你是哪位开始答题？
+                </h3>
+                <button
+                  onClick={() => setPickingGender(null)}
+                  className="text-slate-400 hover:text-slate-600 text-lg leading-none"
+                >
+                  ×
+                </button>
+              </div>
+              <p className="text-xs text-slate-500 mb-4">
+                选好后另一方会自动走相反身份，不用再选一次
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => startSurveyAs(pickingGender, 'A')}
+                  className="h-16 rounded-2xl bg-gradient-to-br from-rose-100 to-pink-100 border border-rose-200 hover:border-rose-400 flex flex-col items-center justify-center"
+                >
+                  <div className="text-2xl mb-1">💗</div>
+                  <div className="text-xs font-medium text-rose-700">我是女生，先答</div>
+                </button>
+                <button
+                  onClick={() => startSurveyAs(pickingGender, 'B')}
+                  className="h-16 rounded-2xl bg-gradient-to-br from-sky-100 to-indigo-100 border border-sky-200 hover:border-sky-400 flex flex-col items-center justify-center"
+                >
+                  <div className="text-2xl mb-1">💙</div>
+                  <div className="text-xs font-medium text-sky-700">我是男生，先答</div>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
