@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { QuestionCard, MiniProgress } from '@/components/survey'
 import { useSurveyStore, useResultsStore, useConnectionStore } from '@/store'
 import { questions, getSectionByQuestionId } from '@/data/questions'
 import { calculateResults, isAllAnswered } from '@/services/survey/ScoreCalculator'
+import { decodeInviteFromSearch } from '@/services/url/inviteCodec'
 import type { Score } from '@/types'
 
 export default function SurveyPage() {
@@ -18,15 +19,70 @@ export default function SurveyPage() {
     prevQuestion,
   } = useSurveyStore()
 
-  const { setResultsA, setResultsB, resultsA, resultsB, names } = useResultsStore()
+  const { setResultsA, setResultsB, resultsA, resultsB, setNames, names } = useResultsStore()
+  const { setMode } = useConnectionStore()
   const mode = useConnectionStore((s) => s.mode)
+
+  const [inviteError, setInviteError] = useState<string | null>(null)
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 邀请链接检测：打开 /survey?a=xxx 时自动带入 A 的答案，切换为 B 身份
+  // 必须在 participant redirect 之前执行，否则会被踢回 /mode
+  // ═══════════════════════════════════════════════════════════════════════
+  useEffect(() => {
+    const decoded = decodeInviteFromSearch(window.location.search)
+    if (!decoded) return
+
+    // 已有 A 的结果 → 不覆盖（可能是返回重进）
+    if (resultsA) {
+      // 只清理 URL 参数，不重复初始化
+      const url = new URL(window.location.href)
+      url.searchParams.delete('a')
+      window.history.replaceState({}, '', url.pathname)
+      return
+    }
+
+    const resultsFromA = calculateResults(decoded.answers)
+    setResultsA(resultsFromA)
+    setMode('cloud')
+    if (decoded.nicknameA && decoded.nicknameA !== 'A') {
+      setNames({ ...names, a: decoded.nicknameA })
+    }
+
+    // 重置答题状态，切到 B
+    useSurveyStore.getState().fullReset()
+    useSurveyStore.getState().setParticipant('B')
+
+    // 清理 URL 参数，保持后续导航干净
+    const url = new URL(window.location.href)
+    url.searchParams.delete('a')
+    window.history.replaceState({}, '', url.pathname)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // 如果带了 a=xxx 但解码失败，提示无效
+  useEffect(() => {
+    if (!inviteError) return
+    // 展示 2.5 秒后跳回首页
+    const t = setTimeout(() => navigate('/mode', { replace: true }), 2500)
+    return () => clearTimeout(t)
+  }, [inviteError, navigate])
+
+  // 解析一次 URL 做错误提示（上面成功时会 replaceState 清掉，这里只在解析失败时触发）
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has('a')) return
+    const d = decodeInviteFromSearch(window.location.search)
+    if (!d) setInviteError('邀请链接已失效或格式错误')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // 如果没有选择参与者身份，重定向
   useEffect(() => {
-    if (!participant) {
+    if (!participant && !inviteError) {
       navigate('/mode')
     }
-  }, [participant, navigate])
+  }, [participant, inviteError, navigate])
 
   const currentQuestion = questions[currentIndex]
   const currentAnswer = answers[currentQuestion?.id] as Score | undefined
@@ -80,8 +136,8 @@ export default function SurveyPage() {
     }
   }
 
-  const handleComplete = () => {    if (!isAllAnswered(answers)) {
-      // 找到第一个未回答的题目
+  const handleComplete = () => {
+    if (!isAllAnswered(answers)) {
       const firstUnanswered = questions.findIndex((q) => !answers[q.id])
       if (firstUnanswered !== -1) {
         useSurveyStore.getState().goToQuestion(firstUnanswered)
@@ -89,27 +145,44 @@ export default function SurveyPage() {
       }
     }
 
-    // 计算结果
     const results = calculateResults(answers)
 
     if (participant === 'A') {
       setResultsA(results)
-      // 本地模式：若另一方还没答，返回换人；都答完直接看结果
       if (mode === 'local') {
         navigate(resultsB ? '/results' : '/local')
       } else {
-        // 云服务模式：等待对方
-        navigate('/waiting')
+        // 邀请链接接力：A 答完 → 生成链接发给 B
+        navigate('/invite')
       }
     } else {
       setResultsB(results)
-      // 另一方已完成 → 直接看结果；否则回到换人页
+      // B 答完：只要 A 的结果已在（本地换人 或 URL 接力），直接看结果
       if (mode === 'local' && !resultsA) {
         navigate('/local')
       } else {
         navigate('/results')
       }
     }
+  }
+
+  // URL 解码失败的错误页
+  if (inviteError) {
+    return (
+      <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100 px-6">
+        <div className="text-center">
+          <div className="text-4xl mb-3">😿</div>
+          <p className="text-rose-950 font-medium mb-1">链接无效</p>
+          <p className="text-sm text-rose-400 mb-6">{inviteError}</p>
+          <button
+            onClick={() => navigate('/mode')}
+            className="h-12 px-8 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-400 text-white font-semibold"
+          >
+            重新开始
+          </button>
+        </div>
+      </div>
+    )
   }
 
   if (!currentQuestion) {
@@ -138,9 +211,16 @@ export default function SurveyPage() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm text-rose-500 font-medium">
               {participant === 'A' ? names.a : names.b} 正在答题
+              {participant === 'B' && resultsA && (
+                <span className="ml-1 text-[11px] text-violet-400">
+                  （{names.a} 已答完）
+                </span>
+              )}
             </span>
             <button
-              onClick={() => navigate(mode === 'local' ? '/local' : '/mode')}
+              onClick={() =>
+                navigate(mode === 'local' ? '/local' : '/mode')
+              }
               className="text-sm text-rose-400 min-h-[44px] px-1 -mr-1"
             >
               退出

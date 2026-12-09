@@ -1,0 +1,160 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { QRCodeSVG } from 'qrcode.react'
+import { useSurveyStore, useResultsStore, useConnectionStore } from '@/store'
+import { buildInviteUrl } from '@/services/url/inviteCodec'
+import { isAllAnswered } from '@/services/survey/ScoreCalculator'
+
+export default function InvitePage() {
+  const navigate = useNavigate()
+  const answers = useSurveyStore((s) => s.answers)
+  const participant = useSurveyStore((s) => s.participant)
+  const names = useResultsStore((s) => s.names)
+
+  const [copied, setCopied] = useState(false)
+  const [shareTip, setShareTip] = useState<string | null>(null)
+
+  // 防御：没答完就进来 → 踢回首页
+  useEffect(() => {
+    if (!participant || !isAllAnswered(answers)) {
+      navigate('/mode', { replace: true })
+    }
+  }, [participant, answers, navigate])
+
+  const inviteUrl = useMemo(() => {
+    if (!isAllAnswered(answers)) return ''
+    return buildInviteUrl(answers, names.a)
+  }, [answers, names.a])
+
+  const handleCopy = async () => {
+    if (!inviteUrl) return
+    try {
+      await navigator.clipboard.writeText(inviteUrl)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  const handleShare = async () => {
+    if (!inviteUrl) return
+    const text = `${names.a} 已经答完了你们的默契测评，打开链接 TA 来接着答：`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: '默契测评邀请', text, url: inviteUrl })
+        return
+      }
+      await navigator.clipboard.writeText(`${text} ${inviteUrl}`)
+      setShareTip('链接已复制，发给 TA 吧')
+      setTimeout(() => setShareTip(null), 2500)
+    } catch {
+      setShareTip('长按下方二维码截图发给 TA')
+      setTimeout(() => setShareTip(null), 2500)
+    }
+  }
+
+  const handleQuit = () => {
+    // 清理状态回到首页，让下次可以重新开始
+    useSurveyStore.getState().fullReset()
+    useResultsStore.getState().reset()
+    useConnectionStore.getState().reset()
+    navigate('/')
+  }
+
+  if (!inviteUrl) return null
+
+  return (
+    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-8">
+      <div className="w-full max-w-sm mx-auto flex-1 flex flex-col">
+        {/* 标题区 */}
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-6"
+        >
+          <div className="text-4xl mb-3">💗</div>
+          <h1 className="text-2xl font-bold text-rose-950 mb-1">
+            完成啦，把 TA 请来接力吧
+          </h1>
+          <p className="text-sm text-rose-400">
+            {names.a} 的 25 题答案已经打包进链接，发给 TA 就能接着答
+          </p>
+        </motion.div>
+
+        {/* 二维码卡 */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.1 }}
+          className="bg-white/90 backdrop-blur-sm border border-rose-100 rounded-3xl p-6 mb-6 flex flex-col items-center shadow-[0_20px_44px_-22px_rgba(190,24,93,0.4)]"
+        >
+          <div className="bg-white rounded-2xl p-3 border border-rose-50 shadow-sm mb-4">
+            <QRCodeSVG
+              value={inviteUrl}
+              size={200}
+              level="M"
+              includeMargin={false}
+              fgColor="#5C4033"
+            />
+          </div>
+          <p className="text-xs text-rose-400 text-center">
+            让 TA 扫上方二维码，或点下方按钮直接发链接
+          </p>
+        </motion.div>
+
+        {/* 操作按钮 */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="space-y-3"
+        >
+          <button
+            onClick={handleShare}
+            className="w-full h-14 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-400 text-white text-lg font-semibold shadow-lg shadow-rose-200"
+          >
+            发给 TA
+          </button>
+
+          <button
+            onClick={handleCopy}
+            className="w-full h-12 rounded-2xl bg-white/85 border border-rose-100 text-rose-600 font-medium"
+          >
+            {copied ? '✓ 链接已复制' : '复制邀请链接'}
+          </button>
+
+          {/* 链接预览（可长按复制） */}
+          <div className="bg-white/70 rounded-xl p-3 border border-rose-50">
+            <p className="text-[11px] text-rose-300 mb-1">邀请链接</p>
+            <p className="text-[11px] text-rose-600 break-all select-all">
+              {inviteUrl}
+            </p>
+          </div>
+
+          <div className="h-4 text-center">
+            {shareTip && (
+              <motion.span
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-xs text-emerald-600"
+              >
+                {shareTip}
+              </motion.span>
+            )}
+          </div>
+        </motion.div>
+
+        <div className="mt-auto pt-6">
+          <button
+            onClick={handleQuit}
+            className="w-full text-center text-sm text-rose-300 min-h-[44px]"
+          >
+            先去忙别的，下次再来 →
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
