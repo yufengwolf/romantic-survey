@@ -25,21 +25,33 @@ export default function SurveyPage() {
 
   const [inviteError, setInviteError] = useState<string | null>(null)
 
-  // Zustand persist hydration 状态：只有 localStorage 数据灌完之后，
-  // 我们才能判断 participant / 读取旧 answers 等，否则会和初始值打架
-  const hasHydrated = useSurveyStore((s) => s._hasHydrated)
+  // Zustand persist 需要异步从 localStorage 把旧数据灌回来，
+  // 在此之前 participant/answers 都是初始值 null / {}，
+  // 贸然执行 redirect 或 URL invite 检测会误判。
+  // 用 persist 内置 API 等它真正完成。
+  const [hydrated, setHydrated] = useState(() =>
+    useSurveyStore.persist.hasHydrated(),
+  )
+  useEffect(() => {
+    if (hydrated) return
+    const unsub = useSurveyStore.persist.onFinishHydration(() =>
+      setHydrated(true),
+    )
+    // 兜底：有的场景下 hydration 可能已经同步完成
+    if (useSurveyStore.persist.hasHydrated()) setHydrated(true)
+    return unsub
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // ═══════════════════════════════════════════════════════════════════════
   // 邀请链接检测：打开 /survey?a=xxx 时自动带入 A 的答案，切换为 B 身份
-  // 必须等 hydration 完成后执行，否则 resultsA 判断会不准
   // ═══════════════════════════════════════════════════════════════════════
   useEffect(() => {
-    if (!hasHydrated) return
+    if (!hydrated) return
 
     const decoded = decodeInviteFromSearch(window.location.search)
     if (!decoded) return
 
-    // 已有 A 的结果 → 不覆盖（可能是返回重进）
     if (resultsA) {
       const url = new URL(window.location.href)
       url.searchParams.delete('a')
@@ -61,25 +73,25 @@ export default function SurveyPage() {
     url.searchParams.delete('a')
     window.history.replaceState({}, '', url.pathname)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasHydrated])
+  }, [hydrated])
 
-  // 解析一次 URL 做错误提示（上面成功时会 replaceState 清掉，这里只在真正失败时触发）
+  // 邀请链接格式校验（上面成功时 replaceState 清掉，这里只在真正失败时触发）
   useEffect(() => {
-    if (!hasHydrated) return
+    if (!hydrated) return
     const params = new URLSearchParams(window.location.search)
     if (!params.has('a')) return
     const d = decodeInviteFromSearch(window.location.search)
     if (!d) setInviteError('邀请链接已失效或格式错误')
-  }, [hasHydrated])
+  }, [hydrated])
 
   // 没 participant 也没被 URL 邀请参数接管 → 跳回模式选择
   useEffect(() => {
-    if (!hasHydrated) return
+    if (!hydrated) return
     if (inviteError) return
     if (!participant) {
       navigate('/mode')
     }
-  }, [hasHydrated, inviteError, participant, navigate])
+  }, [hydrated, inviteError, participant, navigate])
 
   const currentQuestion = questions[currentIndex]
   const currentAnswer = answers[currentQuestion?.id] as Score | undefined
@@ -163,7 +175,15 @@ export default function SurveyPage() {
     }
   }
 
-  // URL 解码失败的错误页
+  // ═══ hydration 或错误处理占位 ═══
+  if (!hydrated) {
+    return (
+      <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100">
+        <div className="text-sm text-rose-400">加载中…</div>
+      </div>
+    )
+  }
+
   if (inviteError) {
     return (
       <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100 px-6">
@@ -178,15 +198,6 @@ export default function SurveyPage() {
             重新开始
           </button>
         </div>
-      </div>
-    )
-  }
-
-  // 还在等 Zustand 把 localStorage 数据灌回来 → 渲染 loading，别让任何 effect 提前触发跳转
-  if (!hasHydrated) {
-    return (
-      <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100">
-        <div className="text-sm text-rose-400">加载中…</div>
       </div>
     )
   }

@@ -7,8 +7,6 @@ interface SurveyState {
   currentIndex: number
   answers: Record<number, Score>
   isCompleted: boolean
-  /** persist hydration 是否完成（供 UI 等待再渲染） */
-  _hasHydrated: boolean
 }
 
 interface SurveyActions {
@@ -29,7 +27,6 @@ const initialState: SurveyState = {
   currentIndex: 0,
   answers: {},
   isCompleted: false,
-  _hasHydrated: false,
 }
 
 export const useSurveyStore = create<SurveyStore>()(
@@ -72,17 +69,12 @@ export const useSurveyStore = create<SurveyStore>()(
     }),
     {
       name: 'survey-storage',
-      // 只持久化业务字段，hydration 标志位不存
       partialize: (state) => ({
         participant: state.participant,
         currentIndex: state.currentIndex,
         answers: state.answers,
         isCompleted: state.isCompleted,
       }),
-      onRehydrateStorage: () => (state) => {
-        // localStorage 数据灌入完成后再置 true
-        state && useSurveyStore.setState({ _hasHydrated: true })
-      },
     }
   )
 )

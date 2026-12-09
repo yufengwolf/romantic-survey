@@ -11,20 +11,33 @@ export default function InvitePage() {
   const answers = useSurveyStore((s) => s.answers)
   const participant = useSurveyStore((s) => s.participant)
   const names = useResultsStore((s) => s.names)
-  const hasHydrated = useSurveyStore((s) => s._hasHydrated)
 
   const [copied, setCopied] = useState(false)
   const [shareTip, setShareTip] = useState<string | null>(null)
 
-  // 防御：没答完就进来 → 踢回首页（等 hydration 完成后再判断）
+  // Zustand persist 异步 hydration，等它完成再判断状态
+  const [hydrated, setHydrated] = useState(() =>
+    useSurveyStore.persist.hasHydrated(),
+  )
   useEffect(() => {
-    if (!hasHydrated) return
+    if (hydrated) return
+    const unsub = useSurveyStore.persist.onFinishHydration(() =>
+      setHydrated(true),
+    )
+    if (useSurveyStore.persist.hasHydrated()) setHydrated(true)
+    return unsub
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // 防御：没答完就进来 → 踢回首页
+  useEffect(() => {
+    if (!hydrated) return
     if (!participant || !isAllAnswered(answers)) {
       navigate('/mode', { replace: true })
     }
-  }, [hasHydrated, participant, answers, navigate])
+  }, [hydrated, participant, answers, navigate])
 
-  if (!hasHydrated) {
+  if (!hydrated) {
     return (
       <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100">
         <div className="text-sm text-rose-400">加载中…</div>
@@ -65,8 +78,16 @@ export default function InvitePage() {
     }
   }
 
+  const handleRestart = () => {
+    // 次要功能：重新答题（清空状态回到 mode 选择 cloud 再来一次）
+    useSurveyStore.getState().fullReset()
+    useResultsStore.getState().reset()
+    useConnectionStore.getState().reset()
+    useConnectionStore.getState().setMode('cloud')
+    navigate('/survey')
+  }
+
   const handleQuit = () => {
-    // 清理状态回到首页，让下次可以重新开始
     useSurveyStore.getState().fullReset()
     useResultsStore.getState().reset()
     useConnectionStore.getState().reset()
@@ -156,10 +177,17 @@ export default function InvitePage() {
           </div>
         </motion.div>
 
-        <div className="mt-auto pt-6">
+        {/* 次要操作：重新答题 + 先离开 */}
+        <div className="mt-auto pt-6 flex flex-col items-center gap-2">
+          <button
+            onClick={handleRestart}
+            className="text-xs text-rose-300 min-h-[36px]"
+          >
+            这题答得不满意，我重新答 →
+          </button>
           <button
             onClick={handleQuit}
-            className="w-full text-center text-sm text-rose-300 min-h-[44px]"
+            className="text-xs text-rose-300 min-h-[36px]"
           >
             先去忙别的，下次再来 →
           </button>
