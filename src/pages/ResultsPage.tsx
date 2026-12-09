@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -24,8 +24,6 @@ import { useResultsStore, useSurveyStore, useConnectionStore, useHistoryStore } 
 import { buildStory, buildShareText, SHARE_BRAND } from '@/services/story'
 import { buildHistorySummary, snapshotFingerprint } from '@/services/history'
 import { buildActionCards } from '@/services/actions'
-
-const PAGE_COUNT = 5
 
 export default function ResultsPage() {
   const navigate = useNavigate()
@@ -118,6 +116,145 @@ export default function ResultsPage() {
     setTheme(themeId === 'cream' ? 'starry' : 'cream')
   }
 
+  // 一页一个主题：每页内容精简、字号正常、铺满宽度，不再靠整体缩放硬塞进一屏。
+  // 无历史时 6 页，有历史时 7 页（多一页「和上次比」）。
+  const pages: { key: string; node: ReactNode }[] = [
+    {
+      // 第 1 页：类型 + 默契大数字 + 五维条（冲击页，单独成页，字号最大）
+      key: 'hero',
+      node: <HeroShareCard story={story} theme={theme} />,
+    },
+    {
+      // 第 2 页：共同发光点 + 补一课 + 昵称（先肯定再给方法，顺手填名字）
+      key: 'summary',
+      node: (
+        <div className="space-y-4">
+          <CoupleSummaryCard comparison={comparison} />
+          <NicknameBar theme={theme} />
+        </div>
+      ),
+    },
+    {
+      // 第 3 页：高光时刻
+      key: 'highlight',
+      node: <HighlightCards story={story} theme={theme} />,
+    },
+    {
+      // 第 4 页：认知差异 / 讨论话题
+      key: 'diff',
+      node: (
+        <DiffHighlight
+          comparison={comparison}
+          theme={theme}
+          names={names}
+          onOpenReport={() => setReportOpen(true)}
+        />
+      ),
+    },
+  ]
+
+  // 复测过才显示「和上次比」独立一页
+  if (historySummary) {
+    pages.push({
+      key: 'history',
+      node: <HistoryDeltaCard summary={historySummary} />,
+    })
+  }
+
+  // 行动卡单独一页：一次只聚焦一件小事，字号正常不压缩
+  if (currentSnapshot) {
+    pages.push({
+      key: 'action',
+      node: (
+        <ActionCards
+          cards={actionCards}
+          snapshotId={currentSnapshot.id}
+          done={currentSnapshot.actionDone}
+          onToggle={toggleAction}
+          theme={theme}
+        />
+      ),
+    })
+  }
+
+  // 最后一页：分享与操作
+  pages.push({
+    key: 'share',
+    node: (
+      <div>
+        <div className="text-center mb-4">
+          <div className={`text-xs tracking-[0.3em] ${theme.page.subtext}`}>
+            把这份结果带走
+          </div>
+        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mx-auto w-full max-w-[280px] rounded-2xl p-5 text-center shadow-lg"
+          style={{ background: theme.bg, border: `1px solid ${theme.panelBorder}` }}
+        >
+          <div className="text-xs" style={{ color: theme.watermark }}>
+            {story.date}
+          </div>
+          <div className="mt-2 text-sm font-medium" style={{ color: theme.textSecondary }}>
+            {names.a} <span style={{ color: theme.accent }}>♥</span> {names.b}
+          </div>
+          <div className="mt-3 text-2xl font-extrabold" style={{ color: theme.accent }}>
+            {story.type.name}
+          </div>
+          <div className="mt-3 flex items-baseline justify-center gap-1">
+            <span
+              className="text-4xl font-extrabold leading-none tabular-nums"
+              style={{ color: theme.textPrimary }}
+            >
+              {story.telepathy.percent}
+            </span>
+            <span className="text-base" style={{ color: theme.textSecondary }}>
+              % 默契
+            </span>
+          </div>
+          <div className="mt-3 text-xs" style={{ color: theme.textSecondary }}>
+            「{story.type.tagline}」
+          </div>
+        </motion.div>
+
+        <p className={`text-center text-sm mt-5 mb-4 ${theme.page.subtext}`}>
+          生成完整海报，或复制文案直接发
+        </p>
+
+        <div className="space-y-3 w-full">
+          <button
+            onClick={() => setPosterOpen(true)}
+            className={`w-full h-14 rounded-2xl font-semibold text-white ${theme.page.primaryBtn}`}
+          >
+            生成海报
+          </button>
+          <button
+            onClick={handleCopy}
+            className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
+          >
+            {copied ? '已复制 ✓' : '复制小红书文案'}
+          </button>
+          <button
+            onClick={() => setReportOpen(true)}
+            className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
+          >
+            📋 查看完整对比报告
+          </button>
+          <button
+            onClick={handleRestart}
+            className={`w-full text-center text-sm ${theme.page.subtext} min-h-[40px]`}
+          >
+            重新开始
+          </button>
+          <TipCard />
+        </div>
+      </div>
+    ),
+  })
+
+  const PAGE_COUNT = pages.length
+
   return (
     <div className={`h-full overflow-hidden ${theme.page.bg} flex flex-col`}>
       {/* 揭晓动画（同一结果只播一次） */}
@@ -156,151 +293,20 @@ export default function ResultsPage() {
         </div>
       </div>
 
-      {/* 横滑分页轨道 */}
+      {/* 横滑分页轨道：一页一个主题，字号正常、内容铺满，不靠缩放硬塞 */}
       <div
         ref={trackRef}
         onScroll={handleScroll}
         className="flex-1 min-h-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar overscroll-x-contain"
       >
-        {/* 第 1 页：类型 + 默契 */}
-        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
-          <FitHeight className="h-full">
-            <div>
-              <HeroShareCard story={story} theme={theme} />
-              <div className="mt-6 max-w-xs mx-auto w-full">
-                <NicknameBar theme={theme} />
-              </div>
-              {comparison && (
-                <div className="mt-3 max-w-xs mx-auto w-full">
-                  <CoupleSummaryCard comparison={comparison} />
-                </div>
-              )}
-            </div>
-          </FitHeight>
-        </section>
-
-        {/* 第 2 页：高光时刻 */}
-        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
-          <FitHeight className="h-full">
-            <div>
-              <HighlightCards story={story} theme={theme} />
-              <SwipeHint page={page} theme={theme} />
-            </div>
-          </FitHeight>
-        </section>
-
-        {/* 第 3 页：分差 / 讨论话题 */}
-        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
-          <FitHeight className="h-full">
-            <DiffHighlight
-              comparison={comparison}
-              theme={theme}
-              names={names}
-              onOpenReport={() => setReportOpen(true)}
-            />
-          </FitHeight>
-        </section>
-
-        {/* 第 4 页：带走一课 + 跨次变化 */}
-        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
-          <FitHeight className="h-full">
-            <div>
-              {historySummary && (
-                <div className="mb-3">
-                  <HistoryDeltaCard summary={historySummary} />
-                </div>
-              )}
-              {currentSnapshot && (
-                <ActionCards
-                  cards={actionCards}
-                  snapshotId={currentSnapshot.id}
-                  done={currentSnapshot.actionDone}
-                  onToggle={toggleAction}
-                  theme={theme}
-                />
-              )}
-            </div>
-          </FitHeight>
-        </section>
-
-        {/* 第 5 页：分享与操作 */}
-        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
-          <FitHeight className="h-full">
-          <div>
-          {/* 迷你海报预览卡：填满上部空白，形成"可分享物"的既视感 */}
-          <div className="text-center mb-4">
-            <div className={`text-xs tracking-[0.3em] ${theme.page.subtext}`}>
-              把这份结果带走
-            </div>
-          </div>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mx-auto w-full max-w-[240px] rounded-2xl p-5 text-center shadow-lg"
-            style={{ background: theme.bg, border: `1px solid ${theme.panelBorder}` }}
+        {pages.map((p) => (
+          <section
+            key={p.key}
+            className="w-full shrink-0 snap-center h-full px-5 py-3"
           >
-            <div className="text-[10px]" style={{ color: theme.watermark }}>
-              {story.date}
-            </div>
-            <div className="mt-2 text-sm font-medium" style={{ color: theme.textSecondary }}>
-              {names.a} <span style={{ color: theme.accent }}>♥</span> {names.b}
-            </div>
-            <div
-              className="mt-3 text-2xl font-extrabold"
-              style={{ color: theme.accent }}
-            >
-              {story.type.name}
-            </div>
-            <div className="mt-3 flex items-baseline justify-center gap-1">
-              <span
-                className="text-4xl font-extrabold leading-none tabular-nums"
-                style={{ color: theme.textPrimary }}
-              >
-                {story.telepathy.percent}
-              </span>
-              <span className="text-base" style={{ color: theme.textSecondary }}>
-                % 默契
-              </span>
-            </div>
-            <div className="mt-3 text-[10px]" style={{ color: theme.textSecondary }}>
-              「{story.type.tagline}」
-            </div>
-          </motion.div>
-
-          <p className={`text-center text-xs mt-4 mb-4 ${theme.page.subtext}`}>
-            生成完整海报，或复制文案直接发
-          </p>
-
-          <div className="space-y-2.5 max-w-xs mx-auto w-full">
-            <button
-              onClick={() => setPosterOpen(true)}
-              className={`w-full h-14 rounded-2xl font-semibold text-white ${theme.page.primaryBtn}`}
-            >
-              生成海报
-            </button>
-            <button
-              onClick={handleCopy}
-              className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
-            >
-              {copied ? '已复制 ✓' : '复制小红书文案'}
-            </button>
-            <button
-              onClick={() => setReportOpen(true)}
-              className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
-            >
-              📋 查看完整对比报告
-            </button>
-            <button
-              onClick={handleRestart}
-              className={`w-full text-center text-sm ${theme.page.subtext} min-h-[40px]`}
-            >
-              重新开始
-            </button>
-            <TipCard />
-          </div>
-          </div>
-          </FitHeight>
-        </section>
+            <FitHeight className="h-full">{p.node}</FitHeight>
+          </section>
+        ))}
       </div>
 
       {/* 底部页码指示 */}
@@ -318,7 +324,7 @@ export default function ResultsPage() {
             }}
           />
         ))}
-        {page === 0 && (
+        {page < PAGE_COUNT - 1 && (
           <motion.span
             animate={{ x: [0, 6, 0] }}
             transition={{ duration: 1.2, repeat: Infinity }}
@@ -348,19 +354,5 @@ export default function ResultsPage() {
         brand={SHARE_BRAND}
       />
     </div>
-  )
-}
-
-// 滑页提示：非最后一页时显示
-function SwipeHint({ page, theme }: { page: number; theme: { page: { subtext: string } } }) {
-  if (page !== 1 && page !== 2 && page !== 3) return null
-  return (
-    <motion.p
-      animate={{ x: [0, 6, 0] }}
-      transition={{ duration: 1.2, repeat: Infinity }}
-      className={`mt-8 text-center text-xs ${theme.page.subtext}`}
-    >
-      左滑继续 →
-    </motion.p>
   )
 }

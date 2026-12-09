@@ -1,18 +1,18 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
- * 高度自适应容器：当子内容的自然高度超过可用高度时，整体等比缩小到刚好装下。
+ * 高度兜底容器：正常情况下**不缩放**（scale 保持 1，字号原样、内容铺满）。
+ * 只有当子内容在极矮屏上确实超过可用高度时，才等比缩小到刚好装下，避免裁切。
  *
- * 与外层 ScaleStage 叠加使用：ScaleStage 负责「画布 → 视口」，
- * FitHeight 负责「动态内容 → 固定画布」。两者结合保证任何内容量都不会溢出/滚动，
- * 因而在任意屏幕、任意内容下截屏都是完整的一屏。
+ * 设计原则：内容优先拆成多页、每页只放少量内容、字号正常，让绝大多数屏幕 scale=1。
+ * 本组件只做最后一道保险，minScale 下限 0.8，绝不把字缩到看不清。
  *
  * 注意 transform 不影响布局尺寸，所以 ResizeObserver 不会因缩放本身反复触发。
  */
 export function FitHeight({
   children,
   className = '',
-  minScale = 0.45,
+  minScale = 0.8,
 }: {
   children: ReactNode
   className?: string
