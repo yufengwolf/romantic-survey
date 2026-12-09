@@ -6,175 +6,97 @@ export default function ModeSelectPage() {
   const navigate = useNavigate()
   const setMode = useConnectionStore((s) => s.setMode)
 
-  const handleLocalMode = () => {
-    setMode('local')
-    navigate('/local')
-  }
-
-  const handleCloudMode = () => {
-    setMode('cloud')
-    navigate('/create')
-  }
-
-  const handleLANMode = () => {
-    setMode('lan')
-    navigate('/lan')
-  }
+  const modes = [
+    {
+      key: 'local',
+      icon: '📱',
+      title: '本地同屏',
+      desc: '共用一台手机，轮流答题',
+      badge: '推荐',
+      badgeCls: 'bg-rose-100 text-rose-600',
+      onClick: () => {
+        setMode('local')
+        navigate('/local')
+      },
+    },
+    {
+      key: 'lan',
+      icon: '📡',
+      title: '局域网直连',
+      desc: '同一 WiFi，两台手机扫码作答',
+      badge: '无需服务器',
+      badgeCls: 'bg-sky-100 text-sky-600',
+      onClick: () => {
+        setMode('lan')
+        navigate('/lan')
+      },
+    },
+    {
+      key: 'cloud',
+      icon: '🔗',
+      title: '双人在线',
+      desc: '房间码连接，适合异地情侣',
+      badge: '答案私密',
+      badgeCls: 'bg-violet-100 text-violet-600',
+      onClick: () => {
+        setMode('cloud')
+        navigate('/create')
+      },
+    },
+  ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
-      <div className="container mx-auto px-4 py-12 max-w-2xl">
-        {/* 返回按钮 */}
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col justify-center px-6">
+      <div className="w-full max-w-sm mx-auto">
+        {/* 返回 */}
+        <button
           onClick={() => navigate('/')}
-          className="flex items-center gap-2 text-slate-500 hover:text-slate-700 mb-8"
+          className="flex items-center gap-1 text-sm text-rose-400 mb-6 min-h-[44px]"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          返回首页
-        </motion.button>
+          返回
+        </button>
 
-        {/* 标题 */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
+        <motion.h1
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-10"
+          className="text-2xl font-bold text-rose-950 mb-1"
         >
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-3">
-            选择测评模式
-          </h1>
-          <p className="text-slate-600">
-            选择你们方便的答题方式
-          </p>
-        </motion.div>
+          选择答题方式
+        </motion.h1>
+        <p className="text-sm text-rose-400 mb-8">三种方式的结果分析完全一致</p>
 
-        {/* 模式选项 */}
         <div className="space-y-4">
-          {/* 本地同屏模式 */}
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            onClick={handleLocalMode}
-            className="w-full text-left bg-white rounded-2xl border-2 border-slate-200 p-6 hover:border-slate-400 transition-all group"
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-xl bg-slate-100 flex items-center justify-center text-2xl group-hover:bg-slate-200 transition-colors">
-                📱
+          {modes.map((m, i) => (
+            <motion.button
+              key={m.key}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 + i * 0.1 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={m.onClick}
+              className="w-full text-left bg-white/85 backdrop-blur-sm border border-rose-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm"
+            >
+              <div className="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-2xl shrink-0">
+                {m.icon}
               </div>
-              <div className="flex-1">
-                <h2 className="text-xl font-semibold text-slate-800 mb-1">
-                  本地同屏模式
-                </h2>
-                <p className="text-slate-600 mb-3">
-                  两人共用一台设备，轮流答题。无需网络连接，适合面对面场景。
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <span className="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-full">
-                    推荐
-                  </span>
-                  <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full">
-                    无需联网
-                  </span>
-                  <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full">
-                    简单快捷
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="font-semibold text-rose-950">{m.title}</h2>
+                  <span className={`px-2 py-0.5 text-[10px] rounded-full ${m.badgeCls}`}>
+                    {m.badge}
                   </span>
                 </div>
+                <p className="text-xs text-rose-400 mt-1 truncate">{m.desc}</p>
               </div>
-              <svg className="w-6 h-6 text-slate-400 group-hover:text-slate-600 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-rose-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
-            </div>
-          </motion.button>
-
-          {/* 局域网直连模式 */}
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            onClick={handleLANMode}
-            className="w-full text-left bg-white rounded-2xl border-2 border-slate-200 p-6 hover:border-slate-400 transition-all group"
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-xl bg-slate-100 flex items-center justify-center text-2xl group-hover:bg-slate-200 transition-colors">
-                📡
-              </div>
-              <div className="flex-1">
-                <h2 className="text-xl font-semibold text-slate-800 mb-1">
-                  局域网直连模式
-                </h2>
-                <p className="text-slate-600 mb-3">
-                  两人在同一局域网内，通过连接码直接建立P2P连接，无需中间服务器。
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">
-                    无需服务器
-                  </span>
-                  <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full">
-                    各自设备
-                  </span>
-                  <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full">
-                    数据安全
-                  </span>
-                </div>
-              </div>
-              <svg className="w-6 h-6 text-slate-400 group-hover:text-slate-600 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-          </motion.button>
-
-          {/* 云服务P2P模式 */}
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.3 }}
-            onClick={handleCloudMode}
-            className="w-full text-left bg-white rounded-2xl border-2 border-slate-200 p-6 hover:border-slate-400 transition-all group"
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-xl bg-slate-100 flex items-center justify-center text-2xl group-hover:bg-slate-200 transition-colors">
-                🔗
-              </div>
-              <div className="flex-1">
-                <h2 className="text-xl font-semibold text-slate-800 mb-1">
-                  双人在线模式
-                </h2>
-                <p className="text-slate-600 mb-3">
-                  两人各用自己的设备，通过房间码连接。适合异地或想保持答案私密性的场景。
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full">
-                    各自设备
-                  </span>
-                  <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full">
-                    答案私密
-                  </span>
-                  <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full">
-                    需要云服务
-                  </span>
-                </div>
-              </div>
-              <svg className="w-6 h-6 text-slate-400 group-hover:text-slate-600 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-          </motion.button>
+            </motion.button>
+          ))}
         </div>
-
-        {/* 说明 */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.4 }}
-          className="text-center text-sm text-slate-500 mt-8"
-        >
-          两种模式最终都会展示相同的对比分析结果
-        </motion.p>
       </div>
     </div>
   )

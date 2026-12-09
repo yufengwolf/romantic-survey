@@ -1,136 +1,176 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Button } from '@/components/ui'
 import { sections } from '@/data/questions'
+
+// 飘浮爱心装饰
+function FloatingHearts() {
+  const hearts = [
+    { left: '8%', top: '12%', size: 18, delay: 0, dur: 7 },
+    { left: '85%', top: '18%', size: 14, delay: 1.2, dur: 8 },
+    { left: '15%', top: '72%', size: 12, delay: 2, dur: 6 },
+    { left: '78%', top: '65%', size: 20, delay: 0.6, dur: 9 },
+    { left: '50%', top: '8%', size: 10, delay: 1.8, dur: 7.5 },
+  ]
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+      {hearts.map((h, i) => (
+        <motion.svg
+          key={i}
+          className="absolute text-rose-300/50"
+          style={{ left: h.left, top: h.top, width: h.size, height: h.size }}
+          viewBox="0 0 24 24"
+          animate={{ y: [0, -18, 0], opacity: [0.35, 0.7, 0.35] }}
+          transition={{ duration: h.dur, delay: h.delay, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <path
+            fill="currentColor"
+            d="M12 21s-7.5-4.9-10-9.3C.4 8.9 2 5 5.7 5c2 0 3.4 1.1 4.3 2.6C10.9 6.1 12.3 5 14.3 5 18 5 19.6 8.9 22 11.7 19.5 16.1 12 21 12 21z"
+          />
+        </motion.svg>
+      ))}
+    </div>
+  )
+}
+
+// 价值主张
+const valueProps = [
+  { icon: '🫶', title: '25 道题，看穿默契', desc: '5 个维度拆解你们的关系状态' },
+  { icon: '🔍', title: '找出认知差异', desc: '哪些事你们的感觉并不一样' },
+  { icon: '🖼️', title: '生成专属报告', desc: '关系类型 + 默契指数，可存成海报' },
+]
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const [shareTip, setShareTip] = useState<string | null>(null)
+
+  const handleShare = async () => {
+    const url = window.location.href
+    const text = '来测测你们的默契度：25 道题，看看你们有多懂彼此'
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: '情侣关系健康度测评', text, url })
+        return
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`)
+      setShareTip('链接已复制，发给 TA 吧')
+    } catch {
+      setShareTip('长按复制浏览器链接发给 TA')
+    }
+    setTimeout(() => setShareTip(null), 2500)
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
-      <div className="container mx-auto px-4 py-12 max-w-2xl">
-        {/* 标题区域 */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-            情侣关系健康度测评
-          </h1>
-          <p className="text-slate-600 text-lg">
-            25道题目 · 5个维度 · 全面了解你们的关系状态
-          </p>
-        </motion.div>
+    <div className="relative min-h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col">
+      <FloatingHearts />
 
-        {/* 评测说明卡片 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="bg-white rounded-2xl border border-slate-200 p-6 mb-8"
-        >
-          <h2 className="text-lg font-semibold text-slate-800 mb-4">
-            关于这个测评
-          </h2>
-          <p className="text-slate-600 leading-relaxed mb-4">
-            这是一个基于心理学研究设计的关系健康度评估工具。通过5个核心维度、25道精选题目，帮助你们更好地了解彼此的感受和需求。
-          </p>
-          <p className="text-slate-600 leading-relaxed">
-            两人分别独立作答后，系统会自动对比分析，找出认知差异较大的地方，作为你们沟通讨论的起点。
-          </p>
-        </motion.div>
+      <div className="relative z-10 flex-1 flex items-center justify-center px-6 py-10">
+        <div className="w-full max-w-sm md:max-w-4xl md:grid md:grid-cols-2 md:gap-16 md:items-center">
+          {/* 左：标题与入口 */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center md:text-left"
+          >
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/70 border border-rose-100 text-xs text-rose-500 mb-5">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
+              情侣关系健康度测评
+            </div>
 
-        {/* 五个维度 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mb-10"
-        >
-          <h2 className="text-lg font-semibold text-slate-800 mb-4">
-            评测维度
-          </h2>
-          <div className="grid gap-3">
-            {sections.map((section, index) => (
-              <motion.div
-                key={section.id}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: 0.3 + index * 0.05 }}
-                className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-4"
+            <h1 className="text-[34px] leading-[1.2] md:text-5xl md:leading-[1.15] font-bold text-rose-950 tracking-tight">
+              你们，到底有多懂
+              <br className="hidden md:block" />
+              <span className="text-rose-500">彼此？</span>
+            </h1>
+            <p className="mt-4 text-sm md:text-base text-rose-400 leading-relaxed">
+              25 道题 · 5 个维度 · 各自作答后自动对比
+              <br className="hidden md:block" />
+              找出你们感受不一样的地方
+            </p>
+
+            {/* 维度芯片 */}
+            <div className="flex flex-wrap justify-center md:justify-start gap-2 mt-6">
+              {sections.map((s, i) => (
+                <motion.span
+                  key={s.id}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.3 + i * 0.08 }}
+                  className="px-3 py-1.5 rounded-full bg-white/70 border border-rose-100 text-xs text-rose-600"
+                >
+                  {s.name}
+                </motion.span>
+              ))}
+            </div>
+
+            {/* CTA 区 */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45 }}
+              className="mt-8"
+            >
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                onClick={() => navigate('/mode')}
+                className="w-full h-14 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white text-lg font-semibold shadow-lg shadow-rose-200/80"
               >
-                <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 font-semibold">
-                  {index + 1}
+                开始测评
+              </motion.button>
+
+              <div className="mt-3">
+                <button
+                  onClick={handleShare}
+                  className="w-full h-12 rounded-2xl bg-white/85 border border-rose-100 text-rose-600 text-sm font-medium shadow-sm"
+                >
+                  分享给 TA，一起测
+                </button>
+              </div>
+
+              <div className="h-6 mt-2 text-center md:text-left">
+                {shareTip && (
+                  <motion.span
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-xs text-emerald-600"
+                  >
+                    {shareTip}
+                  </motion.span>
+                )}
+              </div>
+              <p className="text-xs text-rose-300 md:mt-1">
+                预计 5-10 分钟 · 数据只留在你们自己的设备里
+              </p>
+            </motion.div>
+          </motion.div>
+
+          {/* 右：价值点预览卡（桌面端展示，移动端在下方） */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="mt-10 md:mt-0 space-y-3"
+          >
+            {valueProps.map((v, i) => (
+              <motion.div
+                key={v.title}
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 + i * 0.1 }}
+                className="bg-white/80 backdrop-blur-sm border border-rose-100 rounded-2xl p-4 flex items-start gap-3 shadow-[0_14px_32px_-20px_rgba(190,24,93,0.4)]"
+              >
+                <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center text-lg shrink-0">
+                  {v.icon}
                 </div>
                 <div>
-                  <div className="font-medium text-slate-800">
-                    {section.name}
-                  </div>
-                  <div className="text-sm text-slate-500">
-                    {section.description}
-                  </div>
+                  <div className="font-semibold text-rose-950 text-sm">{v.title}</div>
+                  <div className="text-xs text-rose-400 mt-0.5">{v.desc}</div>
                 </div>
               </motion.div>
             ))}
-          </div>
-        </motion.div>
-
-        {/* 评分标准 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="bg-slate-800 text-white rounded-2xl p-6 mb-8"
-        >
-          <h2 className="text-lg font-semibold mb-4">评分标准</h2>
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center font-medium">
-                4
-              </span>
-              <span>非常符合 / 总是如此</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center font-medium">
-                3
-              </span>
-              <span>比较符合 / 经常如此</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center font-medium">
-                2
-              </span>
-              <span>一般 / 有时如此</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center font-medium">
-                1
-              </span>
-              <span>很少 / 几乎从不</span>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* 开始按钮 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.5 }}
-        >
-          <Button
-            size="lg"
-            fullWidth
-            onClick={() => navigate('/mode')}
-            className="py-4"
-          >
-            开始测评
-          </Button>
-          <p className="text-center text-sm text-slate-500 mt-4">
-            预计用时 5-10 分钟
-          </p>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </div>
   )

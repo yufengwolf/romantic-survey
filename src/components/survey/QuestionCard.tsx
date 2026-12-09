@@ -20,57 +20,95 @@ export function QuestionCard({
 }: QuestionCardProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
+      initial={{ opacity: 0, x: 24 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
-      className="w-full"
+      exit={{ opacity: 0, x: -24 }}
+      transition={{ duration: 0.25 }}
+      className="w-full flex flex-col min-h-0 flex-1"
     >
       {/* 题号 */}
-      <div className="text-sm text-slate-400 mb-2">
-        第 {questionNumber} 题 / 共 {totalQuestions} 题
+      <div className="text-sm text-rose-400 mb-2 shrink-0">
+        第 {questionNumber} / {totalQuestions} 题
       </div>
 
       {/* 题目内容 */}
-      <h2 className="text-xl md:text-2xl font-medium text-slate-800 mb-8 leading-relaxed">
+      <h2 className="text-xl md:text-2xl font-semibold text-rose-950 leading-relaxed mb-6 shrink-0">
         {question.text}
       </h2>
 
       {/* 评分选项 */}
-      <div className="space-y-3">
-        {scoreLabels.map(({ score, label, description }) => (
-          <button
-            key={score}
-            onClick={() => onSelectScore(score)}
-            className={clsx(
-              'w-full text-left p-4 rounded-xl border-2 transition-all duration-200',
-              'hover:border-slate-400 hover:bg-slate-50',
-              'focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2',
-              selectedScore === score
-                ? 'border-slate-700 bg-slate-50'
-                : 'border-slate-200 bg-white'
-            )}
-          >
-            <div className="flex items-center gap-4">
-              {/* 分数圆圈 */}
-              <div
-                className={clsx(
-                  'w-10 h-10 rounded-full flex items-center justify-center text-lg font-semibold transition-colors',
-                  selectedScore === score
-                    ? 'bg-slate-700 text-white'
-                    : 'bg-slate-100 text-slate-600'
+      <div className="space-y-3 flex-1">
+        {scoreLabels.map(({ score, label, description }, i) => {
+          const active = selectedScore === score
+          return (
+            <motion.button
+              key={score}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 + i * 0.05 }}
+              onClick={() => onSelectScore(score)}
+              whileTap={{ scale: 0.97 }}
+              aria-pressed={active}
+              className={clsx(
+                'group relative w-full text-left p-4 rounded-2xl border-2 min-h-[64px]',
+                'transition-all duration-200',
+                active
+                  ? 'border-rose-400 bg-rose-50 shadow-[0_12px_28px_-14px_rgba(244,63,94,0.55)]'
+                  : 'border-rose-100 bg-white/85 hover:border-rose-300 hover:bg-white'
+              )}
+            >
+              <div className="flex items-center gap-4">
+                {/* 分数圆圈 */}
+                <div
+                  className={clsx(
+                    'w-10 h-10 rounded-full flex items-center justify-center text-lg font-semibold shrink-0 transition-colors',
+                    active
+                      ? 'bg-gradient-to-br from-rose-400 to-pink-400 text-white'
+                      : 'bg-rose-50 text-rose-500 group-hover:bg-rose-100'
+                  )}
+                >
+                  {score}
+                </div>
+                {/* 文字说明 */}
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-rose-950">{label}</div>
+                  <div className="text-sm text-rose-400">{description}</div>
+                </div>
+
+                {/* 选中勾 */}
+                {active && (
+                  <motion.span
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </motion.span>
                 )}
-              >
-                {score}
+
+                {/* 桌面快捷键 */}
+                <span className="hidden md:flex w-6 h-6 rounded-md border border-rose-200 text-[10px] text-rose-300 items-center justify-center shrink-0">
+                  {score}
+                </span>
               </div>
-              {/* 文字说明 */}
-              <div>
-                <div className="font-medium text-slate-800">{label}</div>
-                <div className="text-sm text-slate-500">{description}</div>
-              </div>
-            </div>
-          </button>
-        ))}
+            </motion.button>
+          )
+        })}
+      </div>
+
+      {/* 选择反馈 */}
+      <div className="h-5 mt-2 text-center shrink-0">
+        {selectedScore !== undefined && (
+          <motion.span
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-xs text-rose-400"
+          >
+            {questionNumber === totalQuestions ? '已选择 · 点击完成答题' : '已选择 · 即将进入下一题'}
+          </motion.span>
+        )}
       </div>
     </motion.div>
   )

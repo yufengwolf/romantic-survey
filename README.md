@@ -53,7 +53,12 @@ npm install
 npm run dev
 ```
 
-访问 http://localhost:5173/companion-survey/
+默认已开启局域网监听（`vite.config.ts` 中 `server.host: true`），启动后会输出两个地址：
+
+- 本机访问：http://localhost:5173/companion-survey/
+- 手机预览：终端里 `Network:` 显示的地址（如 http://192.168.x.x:5173/companion-survey/），手机需与电脑连同一 WiFi
+
+主要使用场景是手机端，建议用手机打开 Network 地址验收移动端效果。
 
 ### 构建生产版本
 

@@ -1,28 +1,67 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Button } from '@/components/ui'
+import { AnimatePresence, motion } from 'framer-motion'
+import { FullReportPanel } from '@/components/results'
 import {
-  ScoreComparison,
-  RadarChart,
-  DiscussionHighlight,
-  SectionBreakdown,
-  PersonalDetail,
-  DetailedAnalysis,
-} from '@/components/results'
+  NicknameBar,
+  RevealMoment,
+  HeroShareCard,
+  HighlightCards,
+  DiffHighlight,
+  PosterPreviewModal,
+  POSTER_THEMES,
+  shouldPlayReveal,
+  useCopyText,
+} from '@/components/results/share'
 import { useResultsStore, useSurveyStore, useConnectionStore } from '@/store'
+import { buildStory, buildShareText, SHARE_BRAND } from '@/services/story'
 
-type TabType = 'overview' | 'analysis' | 'radar' | 'sections' | 'discussion' | 'person-a' | 'person-b'
+const PAGE_COUNT = 4
 
 export default function ResultsPage() {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<TabType>('overview')
 
-  const { resultsA, resultsB, getComparison, reset: resetResults } = useResultsStore()
+  const resultsA = useResultsStore((s) => s.resultsA)
+  const resultsB = useResultsStore((s) => s.resultsB)
+  const names = useResultsStore((s) => s.names)
+  const themeId = useResultsStore((s) => s.theme)
+  const setTheme = useResultsStore((s) => s.setTheme)
+  const getComparison = useResultsStore((s) => s.getComparison)
+  const resetResults = useResultsStore((s) => s.reset)
   const fullReset = useSurveyStore((s) => s.fullReset)
   const resetConnection = useConnectionStore((s) => s.reset)
 
   const comparison = getComparison()
+
+  // 派生故事包（纯展示层计算，不影响评分数据）
+  const story = useMemo(
+    () => (comparison ? buildStory(comparison, names) : null),
+    [comparison, names]
+  )
+  const theme = POSTER_THEMES[themeId]
+
+  const [revealDone, setRevealDone] = useState(() =>
+    story ? !shouldPlayReveal(story) : true
+  )
+  const [posterOpen, setPosterOpen] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
+  const { copied, copy } = useCopyText()
+
+  // 横滑分页
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [page, setPage] = useState(0)
+
+  const handleScroll = () => {
+    const el = trackRef.current
+    if (!el) return
+    setPage(Math.round(el.scrollLeft / el.clientWidth))
+  }
+
+  const scrollToPage = (i: number) => {
+    const el = trackRef.current
+    if (!el) return
+    el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' })
+  }
 
   // 如果没有结果，重定向
   useEffect(() => {
@@ -31,7 +70,7 @@ export default function ResultsPage() {
     }
   }, [resultsA, resultsB, navigate])
 
-  if (!comparison || !resultsA || !resultsB) {
+  if (!comparison || !resultsA || !resultsB || !story) {
     return null
   }
 
@@ -42,172 +81,215 @@ export default function ResultsPage() {
     navigate('/')
   }
 
-  const tabs: { id: TabType; label: string }[] = [
-    { id: 'overview', label: '总览' },
-    { id: 'analysis', label: '综合评估' },
-    { id: 'radar', label: '雷达图' },
-    { id: 'sections', label: '维度分析' },
-    { id: 'discussion', label: '讨论项' },
-    { id: 'person-a', label: 'A 详情' },
-    { id: 'person-b', label: 'B 详情' },
-  ]
+  const handleCopy = () => {
+    copy(buildShareText(story, SHARE_BRAND))
+  }
+
+  const handleToggleTheme = () => {
+    setTheme(themeId === 'cream' ? 'starry' : 'cream')
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
-        {/* 标题 */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-8"
-        >
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">
-            测评结果
-          </h1>
-          <p className="text-slate-600">
-            以下是你们的答题对比分析
-          </p>
-        </motion.div>
+    <div className={`h-[100dvh] overflow-hidden ${theme.page.bg} flex flex-col`}>
+      {/* 揭晓动画（同一结果只播一次） */}
+      <AnimatePresence>
+        {!revealDone && (
+          <RevealMoment
+            story={story}
+            theme={theme}
+            onDone={() => setRevealDone(true)}
+          />
+        )}
+      </AnimatePresence>
 
-        {/* Tab 切换 */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex gap-2 mb-6 overflow-x-auto pb-2 -mx-4 px-4"
-        >
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                activeTab === tab.id
-                  ? 'bg-slate-800 text-white'
-                  : 'bg-white text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </motion.div>
-
-        {/* 内容区域 */}
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mb-8"
-        >
-          {activeTab === 'overview' && (
-            <div className="space-y-6">
-              {/* 分数对比 */}
-              <ScoreComparison
-                resultsA={comparison.myResults}
-                resultsB={comparison.partnerResults}
-              />
-
-              {/* 快速统计 */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white rounded-xl border border-slate-200 p-4 text-center">
-                  <div className="text-3xl font-bold text-slate-800">
-                    {comparison.discussionItems.length}
-                  </div>
-                  <div className="text-sm text-slate-500">需要讨论的题目</div>
-                </div>
-                <div className="bg-white rounded-xl border border-slate-200 p-4 text-center">
-                  <div className="text-3xl font-bold text-slate-800">
-                    {comparison.totalDifference}
-                  </div>
-                  <div className="text-sm text-slate-500">总分差距</div>
-                </div>
-              </div>
-
-              {/* 快捷入口 */}
-              <div className="bg-white rounded-xl border border-slate-200 p-4">
-                <h3 className="font-medium text-slate-700 mb-3">快速导航</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => setActiveTab('analysis')}
-                    className="text-left p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
-                  >
-                    <div className="text-sm font-medium text-slate-800">综合评估</div>
-                    <div className="text-xs text-slate-500">详细分析和建议</div>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('discussion')}
-                    className="text-left p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
-                  >
-                    <div className="text-sm font-medium text-slate-800">讨论指南</div>
-                    <div className="text-xs text-slate-500">分歧话题和提示</div>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('person-a')}
-                    className="text-left p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
-                  >
-                    <div className="text-sm font-medium text-slate-800">A 的详情</div>
-                    <div className="text-xs text-slate-500">查看 A 的全部答案</div>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('person-b')}
-                    className="text-left p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
-                  >
-                    <div className="text-sm font-medium text-slate-800">B 的详情</div>
-                    <div className="text-xs text-slate-500">查看 B 的全部答案</div>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'analysis' && (
-            <DetailedAnalysis comparison={comparison} />
-          )}
-
-          {activeTab === 'radar' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6">
-              <h2 className="font-semibold text-slate-800 mb-4 text-center">
-                五维度对比图
-              </h2>
-              <RadarChart
-                resultsA={comparison.myResults}
-                resultsB={comparison.partnerResults}
-              />
-            </div>
-          )}
-
-          {activeTab === 'sections' && (
-            <SectionBreakdown
-              resultsA={comparison.myResults}
-              resultsB={comparison.partnerResults}
-            />
-          )}
-
-          {activeTab === 'discussion' && (
-            <DiscussionHighlight items={comparison.discussionItems} />
-          )}
-
-          {activeTab === 'person-a' && (
-            <PersonalDetail results={resultsA} label="A" />
-          )}
-
-          {activeTab === 'person-b' && (
-            <PersonalDetail results={resultsB} label="B" />
-          )}
-        </motion.div>
-
-        {/* 操作按钮 */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          <Button size="lg" fullWidth onClick={handleRestart}>
-            重新开始
-          </Button>
-        </motion.div>
+      {/* 顶栏 */}
+      <div className="shrink-0 flex items-center justify-between px-5 pt-4">
+        <h1 className={`font-semibold ${theme.page.text}`}>
+          {names.a || 'A'} ♥ {names.b || 'B'}
+        </h1>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setPosterOpen(true)}
+            className={`h-9 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 ${theme.page.primaryBtn}`}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342a3 3 0 100-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 9.316a3 3 0 105.368 2.09 3 3 0 00-5.368-2.09zm0-9.316a3 3 0 105.368-2.09 3 3 0 00-5.368 2.09z" />
+            </svg>
+            分享
+          </button>
+          <button
+            onClick={handleToggleTheme}
+            className={`w-10 h-10 flex items-center justify-center text-base ${theme.page.subtext}`}
+            aria-label="切换主题"
+          >
+            🎨
+          </button>
+        </div>
       </div>
+
+      {/* 横滑分页轨道 */}
+      <div
+        ref={trackRef}
+        onScroll={handleScroll}
+        className="flex-1 min-h-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar overscroll-x-contain"
+      >
+        {/* 第 1 页：类型 + 默契 */}
+        <section className="w-full shrink-0 snap-center h-full flex flex-col justify-center px-6 py-4 overflow-y-auto no-scrollbar">
+          <HeroShareCard story={story} theme={theme} />
+          <div className="mt-8 max-w-xs mx-auto w-full">
+            <NicknameBar theme={theme} />
+          </div>
+        </section>
+
+        {/* 第 2 页：高光时刻 */}
+        <section className="w-full shrink-0 snap-center h-full flex flex-col justify-center px-6 py-4 overflow-y-auto no-scrollbar">
+          <HighlightCards story={story} theme={theme} />
+          <SwipeHint page={page} theme={theme} />
+        </section>
+
+        {/* 第 3 页：分差 / 讨论话题 */}
+        <section className="w-full shrink-0 snap-center h-full flex flex-col justify-center px-6 py-4 overflow-y-auto no-scrollbar">
+          <DiffHighlight
+            comparison={comparison}
+            theme={theme}
+            names={names}
+            onOpenReport={() => setReportOpen(true)}
+          />
+        </section>
+
+        {/* 第 4 页：分享与操作 */}
+        <section className="w-full shrink-0 snap-center h-full flex flex-col justify-center px-6 py-4 overflow-y-auto no-scrollbar">
+          {/* 迷你海报预览卡：填满上部空白，形成"可分享物"的既视感 */}
+          <div className="text-center mb-4">
+            <div className={`text-xs tracking-[0.3em] ${theme.page.subtext}`}>
+              把这份结果带走
+            </div>
+          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mx-auto w-full max-w-[240px] rounded-2xl p-5 text-center shadow-lg"
+            style={{ background: theme.bg, border: `1px solid ${theme.panelBorder}` }}
+          >
+            <div className="text-[10px]" style={{ color: theme.watermark }}>
+              {story.date}
+            </div>
+            <div className="mt-2 text-sm font-medium" style={{ color: theme.textSecondary }}>
+              {names.a} <span style={{ color: theme.accent }}>♥</span> {names.b}
+            </div>
+            <div
+              className="mt-3 text-2xl font-extrabold"
+              style={{ color: theme.accent }}
+            >
+              {story.type.name}
+            </div>
+            <div className="mt-3 flex items-baseline justify-center gap-1">
+              <span
+                className="text-4xl font-extrabold leading-none tabular-nums"
+                style={{ color: theme.textPrimary }}
+              >
+                {story.telepathy.percent}
+              </span>
+              <span className="text-base" style={{ color: theme.textSecondary }}>
+                % 默契
+              </span>
+            </div>
+            <div className="mt-3 text-[10px]" style={{ color: theme.textSecondary }}>
+              「{story.type.tagline}」
+            </div>
+          </motion.div>
+
+          <p className={`text-center text-xs mt-4 mb-4 ${theme.page.subtext}`}>
+            生成完整海报，或复制文案直接发
+          </p>
+
+          <div className="space-y-2.5 max-w-xs mx-auto w-full">
+            <button
+              onClick={() => setPosterOpen(true)}
+              className={`w-full h-14 rounded-2xl font-semibold text-white ${theme.page.primaryBtn}`}
+            >
+              生成海报
+            </button>
+            <button
+              onClick={handleCopy}
+              className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
+            >
+              {copied ? '已复制 ✓' : '复制小红书文案'}
+            </button>
+            <button
+              onClick={() => setReportOpen(true)}
+              className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
+            >
+              📋 查看完整对比报告
+            </button>
+            <button
+              onClick={handleRestart}
+              className={`w-full text-center text-sm ${theme.page.subtext} min-h-[40px]`}
+            >
+              重新开始
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* 底部页码指示 */}
+      <div className="shrink-0 flex items-center justify-center gap-2 py-4">
+        {Array.from({ length: PAGE_COUNT }).map((_, i) => (
+          <button
+            key={i}
+            onClick={() => scrollToPage(i)}
+            aria-label={`第 ${i + 1} 页`}
+            className="h-2 rounded-full transition-all"
+            style={{
+              width: page === i ? 20 : 8,
+              background:
+                page === i ? theme.accent : theme.id === 'starry' ? 'rgba(236,232,255,0.25)' : 'rgba(225,29,72,0.15)',
+            }}
+          />
+        ))}
+        {page === 0 && (
+          <motion.span
+            animate={{ x: [0, 6, 0] }}
+            transition={{ duration: 1.2, repeat: Infinity }}
+            className={`ml-3 text-xs ${theme.page.subtext}`}
+          >
+            左滑继续 →
+          </motion.span>
+        )}
+      </div>
+
+      {/* 完整报告全屏抽屉 */}
+      <FullReportPanel
+        comparison={comparison}
+        resultsA={resultsA}
+        resultsB={resultsB}
+        names={names}
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+      />
+
+      {/* 海报预览 */}
+      <PosterPreviewModal
+        open={posterOpen}
+        onClose={() => setPosterOpen(false)}
+        story={story}
+        theme={theme}
+        brand={SHARE_BRAND}
+      />
     </div>
+  )
+}
+
+// 滑页提示：非最后一页时显示
+function SwipeHint({ page, theme }: { page: number; theme: { page: { subtext: string } } }) {
+  if (page !== 1 && page !== 2) return null
+  return (
+    <motion.p
+      animate={{ x: [0, 6, 0] }}
+      transition={{ duration: 1.2, repeat: Infinity }}
+      className={`mt-8 text-center text-xs ${theme.page.subtext}`}
+    >
+      左滑继续 →
+    </motion.p>
   )
 }

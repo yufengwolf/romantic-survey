@@ -93,13 +93,13 @@ interface MiniProgressProps {
 export function MiniProgress({ currentIndex, total, className }: MiniProgressProps) {
   return (
     <div className={clsx('flex items-center gap-2', className)}>
-      <div className="flex-1 h-1 bg-slate-200 rounded-full overflow-hidden">
+      <div className="flex-1 h-1 bg-rose-100 rounded-full overflow-hidden">
         <div
-          className="h-full bg-slate-700 rounded-full transition-all duration-300"
+          className="h-full bg-gradient-to-r from-rose-400 to-pink-400 rounded-full transition-all duration-300"
           style={{ width: `${((currentIndex + 1) / total) * 100}%` }}
         />
       </div>
-      <span className="text-sm text-slate-500 tabular-nums">
+      <span className="text-sm text-rose-400 tabular-nums">
         {currentIndex + 1}/{total}
       </span>
     </div>
