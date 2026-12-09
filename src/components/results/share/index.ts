@@ -1,6 +1,7 @@
 export * from './PosterThemeTokens'
 export { NicknameBar } from './NicknameBar'
-export { RevealMoment, shouldPlayReveal, revealKey } from './RevealMoment'
+export { RevealMoment } from './RevealMoment'
+export { shouldPlayReveal, revealKey } from './revealState'
 export { HeroShareCard } from './HeroShareCard'
 export { HighlightCards } from './HighlightCards'
 export { DiffHighlight } from './DiffHighlight'

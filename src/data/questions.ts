@@ -178,12 +178,12 @@ export const questions: Question[] = [
   },
 ]
 
-// 评分选项
+// 评分选项：展示 A-D，内部仍按 1-4 存储
 export const scoreLabels: ScoreLabel[] = [
-  { score: 4, label: '非常符合', description: '总是如此' },
-  { score: 3, label: '比较符合', description: '经常如此' },
-  { score: 2, label: '一般', description: '有时如此' },
-  { score: 1, label: '很少', description: '几乎从不' },
+  { score: 4, letter: 'A', label: '非常符合', description: '总是如此' },
+  { score: 3, letter: 'B', label: '比较符合', description: '经常如此' },
+  { score: 2, letter: 'C', label: '一般', description: '有时如此' },
+  { score: 1, letter: 'D', label: '很少', description: '几乎从不' },
 ]
 
 // 健康度评级配置

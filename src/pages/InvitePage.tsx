@@ -39,6 +39,15 @@ export default function InvitePage() {
     }
   }, [hydrated, participant, answers, mode, navigate])
 
+  const inviteUrl = useMemo(() => {
+    if (!isAllAnswered(answers) || !participant) return ''
+    // 只有 lan/cloud 会进 InvitePage（local 跳 LocalModePage）
+    const m = mode === 'lan' ? 'lan' : 'cloud'
+    // participant 就是发起方身份 → 昵称按 A/B 对应取，不再固定用 names.a
+    const initiatorName = participant === 'A' ? names.a : names.b
+    return buildInviteUrl(answers, initiatorName, m, participant)
+  }, [answers, names.a, names.b, mode, participant])
+
   if (!hydrated) {
     return (
       <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100">
@@ -46,14 +55,6 @@ export default function InvitePage() {
       </div>
     )
   }
-
-  const inviteUrl = useMemo(() => {
-    if (!isAllAnswered(answers) || !participant) return ''
-    // 只有 lan/cloud 会进 InvitePage（local 跳 LocalModePage）
-    const m = mode === 'lan' ? 'lan' : 'cloud'
-    // participant 就是发起方身份 → 对方自动走相反身份
-    return buildInviteUrl(answers, names.a, m, participant)
-  }, [answers, names.a, mode, participant])
 
   // 通用：把文本塞到隐藏 textarea 用 execCommand 复制
   // navigator.clipboard 在 http + 非 localhost 下会被浏览器静默拒绝
@@ -95,7 +96,8 @@ export default function InvitePage() {
 
   const handleShare = async () => {
     if (!inviteUrl) return
-    const labelA = participant === 'A' ? '男生' : '女生'
+    const initiatorName = participant === 'A' ? names.a : names.b
+    const labelA = initiatorName || (participant === 'A' ? '男生' : '女生')
     const text = `${labelA}已经答完你们的默契测评啦，打开链接 TA 来接着答：`
     const fullText = `${text} ${inviteUrl}`
     let shared = false

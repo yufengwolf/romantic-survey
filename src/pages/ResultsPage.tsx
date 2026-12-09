@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FullReportPanel } from '@/components/results'
+import { FullReportPanel, TipCard } from '@/components/results'
 import {
   NicknameBar,
   RevealMoment,
@@ -228,6 +228,7 @@ export default function ResultsPage() {
             >
               重新开始
             </button>
+            <TipCard />
           </div>
         </section>
       </div>

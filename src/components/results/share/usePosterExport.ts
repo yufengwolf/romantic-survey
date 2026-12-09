@@ -33,7 +33,7 @@ export function usePosterExport(nodeRef: RefObject<HTMLElement>) {
         height: 1000,
       })
       setState({ dataUrl, busy: false, error: null })
-    } catch (e) {
+    } catch {
       setState({ dataUrl: null, busy: false, error: '海报生成失败，请重试' })
     } finally {
       busyRef.current = false
@@ -41,8 +41,8 @@ export function usePosterExport(nodeRef: RefObject<HTMLElement>) {
   }, [nodeRef])
 
   // 优先系统分享，其次下载；都不可用则依赖预览图长按保存
+  const dataUrl = state.dataUrl
   const save = useCallback(async () => {
-    const { dataUrl } = state
     if (!dataUrl) return { shared: false, downloaded: false }
 
     try {
@@ -63,7 +63,7 @@ export function usePosterExport(nodeRef: RefObject<HTMLElement>) {
     a.click()
     a.remove()
     return { shared: false, downloaded: true }
-  }, [state.dataUrl])
+  }, [dataUrl])
 
   return { ...state, render, save }
 }

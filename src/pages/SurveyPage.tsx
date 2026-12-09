@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { AnimatePresence } from 'framer-motion'
 import { QuestionCard, MiniProgress } from '@/components/survey'
 import type { ThemeVariant } from '@/components/survey/QuestionCard'
 import { useSurveyStore, useResultsStore, useConnectionStore } from '@/store'
@@ -67,8 +66,11 @@ export default function SurveyPage() {
     setResultsA(resultsFromA)
     // 从 URL 参数读取来源模式（lan=同 WiFi 免费 / cloud=异地接力）
     setMode(decoded.mode)
-    if (decoded.nicknameA && decoded.nicknameA !== 'A') {
-      setNames({ ...names, a: decoded.nicknameA })
+    if (decoded.initiatorName) {
+      const nextNames = { ...names }
+      if (decoded.initiator === 'A') nextNames.a = decoded.initiatorName
+      else nextNames.b = decoded.initiatorName
+      setNames(nextNames)
     }
 
     useSurveyStore.getState().fullReset()
@@ -151,23 +153,6 @@ export default function SurveyPage() {
       advanceTimer.current = window.setTimeout(() => nextQuestion(), 350)
     }
   }
-
-  // 桌面端数字键 1-4 快捷作答
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key < '1' || e.key > '4') return
-      if (!currentQuestion) return
-      const score = Number(e.key) as Score
-      setAnswer(currentQuestion.id, score)
-      clearAdvance()
-      if (!isLastQuestion) {
-        advanceTimer.current = window.setTimeout(() => nextQuestion(), 350)
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, isLastQuestion])
 
   const handleNext = () => {
     clearAdvance()
@@ -298,19 +283,17 @@ export default function SurveyPage() {
           <MiniProgress currentIndex={currentIndex} total={questions.length} />
         </div>
 
-        {/* 题目区域 */}
+        {/* 题目区域：不用 AnimatePresence mode="wait"，避免旧题卡退出期间继续接收点击 */}
         <div className="flex-1 min-h-0 flex flex-col">
-          <AnimatePresence mode="wait">
-            <QuestionCard
-              key={currentQuestion.id}
-              question={currentQuestion}
-              questionNumber={currentIndex + 1}
-              totalQuestions={questions.length}
-              selectedScore={currentAnswer}
-              onSelectScore={handleSelectScore}
-              variant={variant}
-            />
-          </AnimatePresence>
+          <QuestionCard
+            key={currentQuestion.id}
+            question={currentQuestion}
+            questionNumber={currentIndex + 1}
+            totalQuestions={questions.length}
+            selectedScore={currentAnswer}
+            onSelectScore={handleSelectScore}
+            variant={variant}
+          />
         </div>
 
         {/* 底部导航：上一题 + 下一题/完成 */}
@@ -333,11 +316,6 @@ export default function SurveyPage() {
             {isLastQuestion ? '完成答题' : '下一题'}
           </button>
         </div>
-
-        {/* 桌面快捷键提示 */}
-        <p className={`hidden md:block shrink-0 text-center text-xs mt-3 ${theme.textDim}`}>
-          提示：点击选项会自动进入下一题；按数字键 1-4 可快速选择评分
-        </p>
       </div>
     </div>
   )

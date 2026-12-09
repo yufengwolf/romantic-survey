@@ -26,7 +26,6 @@ const THEMES: Record<ThemeVariant, Record<string, string>> = {
     textLabelMain: 'text-rose-950',
     textLabelDesc: 'text-rose-400',
     checkBg: 'bg-rose-500 text-white',
-    shortcutBorder: 'border-rose-200 text-rose-300',
     feedback: 'text-rose-400',
   },
   male: {
@@ -39,7 +38,6 @@ const THEMES: Record<ThemeVariant, Record<string, string>> = {
     textLabelMain: 'text-sky-950',
     textLabelDesc: 'text-sky-400',
     checkBg: 'bg-sky-500 text-white',
-    shortcutBorder: 'border-sky-200 text-sky-300',
     feedback: 'text-sky-400',
   },
 }
@@ -57,7 +55,6 @@ export function QuestionCard({
     <motion.div
       initial={{ opacity: 0, x: 24 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -24 }}
       transition={{ duration: 0.25 }}
       className="w-full flex flex-col min-h-0 flex-1"
     >
@@ -68,7 +65,7 @@ export function QuestionCard({
 
       {/* 评分选项 */}
       <div className="space-y-3 flex-1">
-        {scoreLabels.map(({ score, label, description }, i) => {
+        {scoreLabels.map(({ score, letter, label, description }, i) => {
           const active = selectedScore === score
           return (
             <motion.button
@@ -92,7 +89,7 @@ export function QuestionCard({
                     active ? t.numActive : t.numIdle,
                   )}
                 >
-                  {score}
+                  {letter}
                 </div>
                 {/* 文字说明 */}
                 <div className="flex-1 min-w-0">
@@ -112,11 +109,6 @@ export function QuestionCard({
                     </svg>
                   </motion.span>
                 )}
-
-                {/* 桌面快捷键 */}
-                <span className={clsx('hidden md:flex w-6 h-6 rounded-md border text-[10px] items-center justify-center shrink-0', t.shortcutBorder)}>
-                  {score}
-                </span>
               </div>
             </motion.button>
           )

@@ -34,6 +34,8 @@ export interface Answer {
 // 评分说明
 export interface ScoreLabel {
   score: Score
+  /** 展示用字母：A=4 分，B=3 分，C=2 分，D=1 分 */
+  letter: string
   label: string
   description: string
 }

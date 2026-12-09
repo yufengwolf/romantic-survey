@@ -4,7 +4,7 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/companion-survey/',
+  base: '/',
   server: {
     // 监听所有网卡，手机同 WiFi 下可用 Network 地址预览
     host: true,
@@ -21,5 +21,34 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+
+          if (
+            id.includes('recharts') ||
+            id.includes('d3-') ||
+            id.includes('victory-vendor')
+          ) {
+            return 'charts'
+          }
+          if (
+            id.includes('framer-motion') ||
+            id.includes('motion-dom') ||
+            id.includes('motion-utils')
+          ) {
+            return 'motion'
+          }
+          if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) {
+            return 'react'
+          }
+          if (id.includes('qrcode') || id.includes('html-to-image')) {
+            return 'share'
+          }
+          return 'vendor'
+        },
+      },
+    },
   },
 })
