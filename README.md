@@ -1,178 +1,158 @@
 # 情侣关系健康度测评
 
-一个基于 React 的静态网页应用，帮助情侣通过 25 道问答来评估彼此对关系的感受，发现认知差异，促进有效沟通。
+> 25 道题，5 个维度，各自独立作答后自动对比——找出你们对关系的感受差异。
+> 纯前端静态应用，数据只留在设备本地。
 
-## 功能特性
+## ✨ 特性
 
-### 核心功能
+- **25 道题 · 5 个维度**：情感安全 / 日常相处 / 沟通质量 / 未来期望 / 亲密关系
+- **三种答题入口，一套核心流程**：
+  - 📱 **本地同屏**：共用一台手机，答完一方直接换人（换人中间态）
+  - 📡 **局域网直连**：同 WiFi，答完生成邀请链接，另一台手机扫/点接力
+  - 🔗 **邀请链接接力**：异地情侣，答完生成链接发给 TA，TA 点进来直接接答
+- **任意一方都可以先答**：男生或女生先答 → 另一方自动走相反身份
+- **男女生主题色**：男生蓝色 / 女生粉色，答题时各自独立主题
+- **结果页**：双方雷达图对比 · 差异项高亮 · 关系评级（优秀/健康/警示/危机）
+- **海报分享**：结果页可一键生成带雷达图的分享海报（支持 cream / starry 两种主题）
+- **完整离线可用**：构建产物纯 HTML/JS/CSS，可部署到任何静态托管
 
-- **25 道专业问题** - 涵盖 5 个维度：情感安全、日常相处、沟通质量、未来期望、亲密关系
-- **多种答题模式**
-  - 本地同屏模式：两人共用一台设备，轮流答题
-  - 局域网直连模式：两台设备通过 P2P 连接，无需服务器
-- **详细结果分析**
-  - 双方分数对比和雷达图可视化
-  - 差异项高亮显示和讨论建议
-  - 单人详细视图和个人评估
-  - 关系健康度评级（优秀/健康/警示/危机）
+## 🧭 三种模式的完整链路
 
-### 体验优化
-
-- 柔和背景音乐（可手动开关）
-- 流畅的过渡动画
-- 响应式设计，支持移动端
-- 答题进度自动保存
-
-### P2P 连接功能
-
-- 二维码生成和扫描
-- WebRTC DataChannel 数据传输
-- 纯局域网通信，数据不经过服务器
-
-## 技术栈
-
-- **框架**: React 18 + TypeScript + Vite
-- **样式**: Tailwind CSS
-- **状态管理**: Zustand
-- **动画**: Framer Motion
-- **图表**: Recharts
-- **P2P**: WebRTC
-- **二维码**: qrcode.react + html5-qrcode
-
-## 快速开始
-
-### 安装依赖
-
-```bash
-npm install
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  ModeSelectPage                                                     │
+│                                                                      │
+│  📱 本地同屏  ──┐                                                    │
+│  📡 局域网    ──┤── 点任意一个都弹同一个身份选择面板 ──┐               │
+│  🔗 邀请接力  ──┘                                     │               │
+│                                                       ↓               │
+│                                    ┌────────────────────────┐        │
+│                                    │ 谁先拿手机答题？       │        │
+│                                    │ 💙 男生 先答 / 💗 女生 先答 │        │
+│                                    └────────────────────────┘        │
+│                                                       │               │
+│                  ┌────────────────────────────────────┼──┐            │
+│                  ↓                                    ↓  ↓            │
+│  local: setMode('local')                     lan/cloud: setMode()    │
+│  + setParticipant(A/B)                      + setParticipant(A/B)   │
+│  + fullReset()                               + fullReset()            │
+│                  │                                    │               │
+│                  ↓                                    ↓               │
+│  navigate('/local')                     navigate('/survey')         │
+│  LocalModePage 直接                     SurveyPage: 25 题作答         │
+│  replace 到 /survey                               │                  │
+│                  │                                ↓                  │
+│                  └────────── 答完 ────────── setResults()             │
+│                                 │              │                      │
+│                                 ↓              ↓                      │
+│  local: resultsA 已存在？                 lan/cloud:                   │
+│    → navigate('/results')                 A 先答完 → navigate('/invite')│
+│    → navigate('/local') 换人中间态         B 先答完 + resultsA 有？      │
+│                                           → navigate('/results')     │
+│                                           → navigate('/invite')      │
+│                                                                      │
+│  InvitePage                                                          │
+│    二维码 + 复制链接 + 分享按钮                                       │
+│    B 端扫/点链接 → /survey?a=xxx&m=lan|cloud → 自动 decode → 接答      │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
-### 启动开发服务器
+### 邀请链接格式
 
-```bash
-npm run dev
+```
+/survey?a=eyJ2IjoxLCJzIjoiMjIyMjIy...&m=lan
+│      │                                 │
+│      │                                 └─ 来源模式（lan=同WiFi免费 / cloud=异地接力）
+│      └─ base64url(JSON.stringify(payload))
+│
+payload = { v: 2, s: "1234...25字符", m: "lan"|"cloud", i: "A"|"B", n?: "昵称" }
+  v: 版本号（当前 2，后续 Worker 付费化可加新字段）
+  s: 25 题答案串（'1'-'4' 每题一个字符）
+  m: 来源模式
+  i: 发起方身份（A=男生蓝 / B=女生粉）→ 对方自动推导出相反身份
+  n: 发起方昵称（可选）
 ```
 
-默认已开启局域网监听（`vite.config.ts` 中 `server.host: true`），启动后会输出两个地址：
+**长度**：base64url 编码后约 100-150 字符，任何二维码版本都能装下。
 
-- 本机访问：http://localhost:5173/companion-survey/
-- 手机预览：终端里 `Network:` 显示的地址（如 http://192.168.x.x:5173/companion-survey/），手机需与电脑连同一 WiFi
-
-主要使用场景是手机端，建议用手机打开 Network 地址验收移动端效果。
-
-### 构建生产版本
-
-```bash
-npm run build
-```
-
-### 预览生产版本
-
-```bash
-npm run preview
-```
-
-## 项目结构
+## 🗺️ 项目结构
 
 ```
 src/
-├── components/          # UI 组件
-│   ├── ui/              # 通用组件 (Button, Card, Modal, etc.)
-│   ├── survey/          # 答题相关组件
-│   └── results/         # 结果展示组件
-├── pages/               # 页面组件
-│   ├── HomePage.tsx     # 首页
-│   ├── ModeSelectPage.tsx    # 模式选择
-│   ├── LocalModePage.tsx     # 本地同屏模式
-│   ├── LANModePage.tsx       # 局域网直连模式
-│   ├── SurveyPage.tsx        # 答题页面
-│   └── ResultsPage.tsx       # 结果页面
-├── store/               # Zustand 状态管理
-│   ├── surveyStore.ts   # 问卷状态
-│   ├── resultsStore.ts  # 结果状态
-│   └── connectionStore.ts    # 连接状态
-├── services/            # 业务逻辑
-│   ├── survey/          # 分数计算
-│   └── webrtc/          # P2P 连接服务
-├── data/                # 题目数据
-│   └── questions.ts     # 25 道问题
-└── types/               # TypeScript 类型定义
+├── components/
+│   ├── ui/                 # 通用组件（MusicControl, MiniProgress, Modal ...）
+│   ├── survey/             # 答题相关
+│   │   └── QuestionCard.tsx    # 评分选项卡（variant='female'|'male' 主题化）
+│   └── results/            # 结果页 + 海报分享
+│       └── share/          # 海报渲染（PosterRadar, SharePoster, PosterThemeTokens ...）
+├── pages/
+│   ├── HomePage.tsx            # 首屏（价值主张 + CTA + 飘浮爱心）
+│   ├── ModeSelectPage.tsx      # 三种模式选择 + 统一身份选择面板
+│   ├── LocalModePage.tsx       # 本地换人中间态（谁先答完 → 提示换人）
+│   ├── SurveyPage.tsx          # 答题页（按 participant 切主题色）
+│   ├── InvitePage.tsx          # 邀请页（二维码 + 复制 + 分享）
+│   └── ResultsPage.tsx         # 结果页（对比 + 差异 + 海报）
+├── store/
+│   ├── surveyStore.ts          # participant / answers / currentIndex（Zustand persist）
+│   ├── resultsStore.ts         # resultsA / resultsB / names
+│   └── connectionStore.ts      # mode（'local' | 'lan' | 'cloud'）
+├── services/
+│   ├── survey/
+│   │   └── ScoreCalculator.ts  # 分数计算 + 差异分析
+│   └── url/
+│       └── inviteCodec.ts      # 邀请链接编解码（base64url + gzip-free）
+├── data/
+│   └── questions.ts        # 25 道题 + 5 个维度 + scoreLabels
+└── types/                  # TypeScript 类型定义
 ```
 
-## 使用指南
+## 🛠️ 技术栈
 
-### 本地同屏模式
+| 类型 | 选型 |
+|---|---|
+| 框架 | React 18 + TypeScript + Vite |
+| 样式 | Tailwind CSS |
+| 状态管理 | Zustand（persist 中间件，localStorage） |
+| 动画 | Framer Motion |
+| 图表 | Recharts（结果页雷达图） |
+| 二维码 | qrcode.react（InvitePage + PosterRadar 都用） |
+| 海报导出 | html-to-image（生成 PNG） |
 
-1. 选择「本地同屏模式」
-2. 第一人 (A) 完成全部 25 道题目
-3. 将设备交给第二人 (B)
-4. B 完成答题后，自动显示对比结果
-
-### 局域网直连模式
-
-1. 确保两台设备在同一 WiFi 网络下
-2. 一方选择「我是主机」，生成连接码
-3. 另一方选择「我要加入」，扫描二维码或手动输入连接码
-4. 加入方生成应答码，主机扫描或输入
-5. 连接成功后，各自选择身份开始答题
-6. 双方完成后自动同步结果
-
-### 结果页面
-
-- **对比视图**: 查看双方分数对比和雷达图
-- **差异分析**: 查看分差较大的题目和讨论建议
-- **详细评估**: 深入分析关系状态和改善方向
-- **单人视图**: 分别查看 A/B 的详细答案和评估
-
-## 评分标准
-
-| 分数 | 含义 |
-|------|------|
-| 1 分 | 非常不符合 |
-| 2 分 | 比较不符合 |
-| 3 分 | 比较符合 |
-| 4 分 | 非常符合 |
-
-## 健康度评级
-
-| 等级 | 分数范围 | 说明 |
-|------|----------|------|
-| 优秀 | 85-100 | 关系非常健康，继续保持 |
-| 健康 | 70-84 | 关系良好，有小问题可改进 |
-| 警示 | 50-69 | 存在明显问题，需要重视 |
-| 危机 | 25-49 | 关系面临危机，建议寻求帮助 |
-
-## 部署
-
-### GitHub Pages
+## 🚀 快速开始
 
 ```bash
-npm run deploy
+npm install
+npm run dev        # http://localhost:5173/companion-survey/
+npm run build      # 产物在 dist/
+npm run preview    # 预览生产构建
 ```
 
-### 自定义部署
+dev server 默认开启 `host: true`，同 WiFi 手机访问 `http://<电脑IP>:5173/companion-survey/` 即可验收移动端。
 
-构建后的文件在 `dist/` 目录，可部署到任何静态文件服务器。
+> 生产部署在 Cloudflare Pages 时，HTTPS 自带。dev HTTP 下 `navigator.clipboard` 和 `navigator.share` 可能被浏览器拒绝，已加 `document.execCommand('copy')` 兜底。
 
-如需修改 base path，编辑 `vite.config.ts`:
+## 🔐 隐私
 
-```typescript
-export default defineConfig({
-  base: '/your-path/',
-  // ...
-})
-```
+- **零后端**：没有服务器、没有数据库、没有第三方分析
+- 所有数据（答案、结果、模式）只存在 **localStorage**
+- 邀请链接里的答案是 **base64url 明文**（临时方案，后续 Worker 付费化会替换为签名 token）
+- 海报导出 PNG 是纯前端 html-to-image，不会上传
 
-## 隐私说明
+## 💰 付费化路线图（邀请接力模式）
 
-- 所有数据仅存储在本地浏览器 (localStorage)
-- P2P 模式下数据直接在两台设备间传输
-- 不收集任何用户信息，不上传任何数据到服务器
+当前 URL 接力是纯零后端临时态，付费接入点干净地留在 `inviteCodec.ts`：
 
-## 开发规范
+| 阶段 | 编码方式 | 接入点 |
+|---|---|---|
+| **现在**（v2） | `base64url({ answers, mode, initiator })` | encodeInvite / decodeInvite |
+| **付费 Worker**（v3） | `Worker 签名 token` → Worker 校验返回 payload | encode → fetch Worker；decode → fetch Worker 校验 |
 
-详见 [.spec/requirements.md](.spec/requirements.md) 和 [CLAUDE.md](CLAUDE.md)
+上层业务代码（InvitePage 展示链接、SurveyPage 检测 URL 参数）**零改动**。付费校验时机：
 
-## License
+- A 发起 → Worker 给 token 加 TTL，付费标记解锁
+- B 接力答完 → Worker 检查 token 是否已付费，未付费 → 拦截引导付费
+- 双向付费：Worker 存 payload 到 KV，token 关联 payload_hash，A/B 任一付费即解锁
+
+## 📝 License
 
 MIT
