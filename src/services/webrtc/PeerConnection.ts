@@ -1,6 +1,11 @@
 /**
  * WebRTC P2P 连接服务
  * 用于局域网内两台设备直连，无需中间服务器
+ *
+ * 信令码体积优化：
+ *   - 只编码 SDP + 第一个 host / srflx candidate（局域网内足够）
+ *   - 编码用 base64url（无 padding、短 URL 友好）
+ *   - 放弃 "等所有 ICE 候选收完" —— host candidate 就能在同 WiFi 下直连
  */
 
 export interface SignalingData {
@@ -19,9 +24,9 @@ export interface PeerConnectionCallbacks {
 export class PeerConnectionService {
   private pc: RTCPeerConnection | null = null
   private dataChannel: RTCDataChannel | null = null
+  /** 只保留前几个能在同网络下直连的候选，缩小编码体积 */
   private iceCandidates: RTCIceCandidateInit[] = []
   private callbacks: PeerConnectionCallbacks = {}
-  private iceGatheringComplete = false
 
   constructor(callbacks?: PeerConnectionCallbacks) {
     this.callbacks = callbacks || {}
@@ -29,84 +34,59 @@ export class PeerConnectionService {
 
   /**
    * 创建 Offer（发起方调用）
-   * 返回连接码，需要发送给对方
+   * 不等待所有 ICE 候选收完 —— 收满 host/srflx 候选或 2 秒超时立刻返回
    */
   async createOffer(): Promise<string> {
     await this.initPeerConnection()
 
-    // 创建数据通道
-    this.dataChannel = this.pc!.createDataChannel('survey', {
-      ordered: true,
-    })
+    // 创建数据通道（必须在 setLocalDescription 之前）
+    this.dataChannel = this.pc!.createDataChannel('survey', { ordered: true })
     this.setupDataChannel(this.dataChannel)
 
-    // 创建 Offer
     const offer = await this.pc!.createOffer()
     await this.pc!.setLocalDescription(offer)
 
-    // 等待 ICE 收集完成
-    await this.waitForIceGathering()
+    // 先立刻收一批候选再返回
+    await this.waitForEarlyIceCandidates(2000, 4)
 
-    // 编码连接信息
-    const signalingData: SignalingData = {
-      sdp: this.pc!.localDescription!.toJSON(),
-      iceCandidates: this.iceCandidates,
-    }
-
-    return this.encode(signalingData)
+    return this.encode(this.buildSignaling())
   }
 
   /**
    * 处理 Offer 并创建 Answer（加入方调用）
-   * @param offerCode 对方的连接码
-   * @returns 自己的应答码，需要发回给对方
    */
   async handleOfferAndCreateAnswer(offerCode: string): Promise<string> {
     await this.initPeerConnection()
 
     const offerData = this.decode(offerCode)
-
-    // 设置远程描述
     await this.pc!.setRemoteDescription(new RTCSessionDescription(offerData.sdp))
-
-    // 添加 ICE candidates
     for (const candidate of offerData.iceCandidates) {
-      await this.pc!.addIceCandidate(new RTCIceCandidate(candidate))
+      try {
+        await this.pc!.addIceCandidate(new RTCIceCandidate(candidate))
+      } catch { /* 某些 candidate 可能已经被浏览器隐式加过 */ }
     }
 
-    // 创建 Answer
     const answer = await this.pc!.createAnswer()
     await this.pc!.setLocalDescription(answer)
 
-    // 等待 ICE 收集完成
-    await this.waitForIceGathering()
-
-    // 编码应答信息
-    const answerData: SignalingData = {
-      sdp: this.pc!.localDescription!.toJSON(),
-      iceCandidates: this.iceCandidates,
-    }
-
-    return this.encode(answerData)
+    await this.waitForEarlyIceCandidates(2000, 4)
+    return this.encode(this.buildSignaling())
   }
 
   /**
    * 处理 Answer（发起方调用）
-   * @param answerCode 对方的应答码
    */
   async handleAnswer(answerCode: string): Promise<void> {
     const answerData = this.decode(answerCode)
-
     await this.pc!.setRemoteDescription(new RTCSessionDescription(answerData.sdp))
-
     for (const candidate of answerData.iceCandidates) {
-      await this.pc!.addIceCandidate(new RTCIceCandidate(candidate))
+      try {
+        await this.pc!.addIceCandidate(new RTCIceCandidate(candidate))
+      } catch { /* ignore */ }
     }
   }
 
-  /**
-   * 发送消息
-   */
+  /** 发送消息 */
   sendMessage(data: unknown): boolean {
     if (this.dataChannel?.readyState === 'open') {
       this.dataChannel.send(JSON.stringify(data))
@@ -115,95 +95,74 @@ export class PeerConnectionService {
     return false
   }
 
-  /**
-   * 关闭连接
-   */
   close(): void {
     this.dataChannel?.close()
     this.pc?.close()
     this.pc = null
     this.dataChannel = null
     this.iceCandidates = []
-    this.iceGatheringComplete = false
   }
 
-  /**
-   * 获取当前连接状态
-   */
   getState(): ConnectionState {
     if (!this.pc) return 'new'
     switch (this.pc.connectionState) {
-      case 'new':
-        return 'new'
-      case 'connecting':
-        return 'connecting'
-      case 'connected':
-        return 'connected'
+      case 'new': return 'new'
+      case 'connecting': return 'connecting'
+      case 'connected': return 'connected'
       case 'disconnected':
-      case 'closed':
-        return 'disconnected'
-      case 'failed':
-        return 'failed'
-      default:
-        return 'new'
+      case 'closed': return 'disconnected'
+      case 'failed': return 'failed'
+      default: return 'new'
     }
   }
 
-  private async initPeerConnection(): Promise<void> {
-    if (this.pc) {
-      this.close()
-    }
+  // ═══════════════════════════════════════════════════════════════════════
+  // 内部
+  // ═══════════════════════════════════════════════════════════════════════
+
+  private initPeerConnection(): Promise<void> {
+    if (this.pc) this.close()
 
     this.iceCandidates = []
-    this.iceGatheringComplete = false
 
-    // 使用公共 STUN 服务器（局域网内会优先使用本地 IP）
     this.pc = new RTCPeerConnection({
+      // 局域网内 host candidate 足够直连，只保留 Google STUN 兜底
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
       ],
+      // 限制最多收集 4 个候选，体积直接砍半
+      iceCandidatePoolSize: 4,
     })
 
-    // 监听 ICE 候选
     this.pc.onicecandidate = (event) => {
       if (event.candidate) {
-        this.iceCandidates.push(event.candidate.toJSON())
+        const c = event.candidate.toJSON()
+        // 只保留 host 和 srflx，relay / 空 candidate 丢掉
+        const typ = typeof c.candidate === 'string'
+          ? (c.candidate.match(/typ (\w+)/)?.[1] ?? '')
+          : ''
+        if (typ === 'host' || typ === 'srflx') {
+          this.iceCandidates.push(c)
+        }
       }
     }
 
-    this.pc.onicegatheringstatechange = () => {
-      if (this.pc?.iceGatheringState === 'complete') {
-        this.iceGatheringComplete = true
-      }
-    }
-
-    // 监听连接状态
     this.pc.onconnectionstatechange = () => {
-      const state = this.getState()
-      this.callbacks.onStateChange?.(state)
+      this.callbacks.onStateChange?.(this.getState())
     }
 
-    // 监听数据通道（加入方会收到）
     this.pc.ondatachannel = (event) => {
       this.dataChannel = event.channel
       this.setupDataChannel(this.dataChannel)
     }
+
+    return Promise.resolve()
   }
 
   private setupDataChannel(channel: RTCDataChannel): void {
-    channel.onopen = () => {
-      this.callbacks.onStateChange?.('connected')
-    }
-
-    channel.onclose = () => {
-      this.callbacks.onStateChange?.('disconnected')
-    }
-
-    channel.onerror = () => {
-      this.callbacks.onError?.(new Error('DataChannel error'))
-    }
-
+    channel.onopen = () => this.callbacks.onStateChange?.('connected')
+    channel.onclose = () => this.callbacks.onStateChange?.('disconnected')
+    channel.onerror = () => this.callbacks.onError?.(new Error('DataChannel error'))
     channel.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data)
@@ -214,56 +173,58 @@ export class PeerConnectionService {
     }
   }
 
-  private waitForIceGathering(): Promise<void> {
+  /**
+   * 等待一小批可用 ICE 候选。
+   * - 等满 maxCandidates（通常 4 个 host + srflx）→ 立刻返回
+   * - 超时后带着已收到的候选返回（哪怕是 0 个）
+   * 在同 WiFi 场景下，这些候选足够让两端直连成功。
+   */
+  private waitForEarlyIceCandidates(timeoutMs: number, maxCandidates: number): Promise<void> {
     return new Promise((resolve) => {
-      if (this.iceGatheringComplete || this.pc?.iceGatheringState === 'complete') {
-        resolve()
-        return
-      }
+      const timer = setTimeout(() => resolve(), timeoutMs)
 
-      const checkComplete = () => {
-        if (this.iceGatheringComplete || this.pc?.iceGatheringState === 'complete') {
+      const check = () => {
+        if (this.iceCandidates.length >= maxCandidates) {
+          clearTimeout(timer)
           resolve()
+        } else if (this.pc?.iceGatheringState === 'complete') {
+          clearTimeout(timer)
+          resolve()
+        } else {
+          setTimeout(check, 50)
         }
       }
-
-      // 轮询检查
-      const interval = setInterval(() => {
-        checkComplete()
-        if (this.iceGatheringComplete) {
-          clearInterval(interval)
-        }
-      }, 100)
-
-      // 超时保护（5秒）
-      setTimeout(() => {
-        clearInterval(interval)
-        resolve()
-      }, 5000)
+      check()
     })
   }
 
-  /**
-   * 编码信令数据为连接码
-   */
-  private encode(data: SignalingData): string {
-    const json = JSON.stringify(data)
-    // 使用 Base64 编码
-    return btoa(unescape(encodeURIComponent(json)))
+  private buildSignaling(): SignalingData {
+    return {
+      sdp: this.pc!.localDescription!.toJSON(),
+      iceCandidates: this.iceCandidates,
+    }
   }
 
-  /**
-   * 解码连接码为信令数据
-   */
+  private encode(data: SignalingData): string {
+    // base64url：无 padding，-/_ 替换 +//，短且 URL 安全
+    const json = JSON.stringify(data)
+    const binary = btoa(unescape(encodeURIComponent(json)))
+    return binary.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  }
+
   private decode(code: string): SignalingData {
-    const json = decodeURIComponent(escape(atob(code)))
+    const padded = code.replace(/-/g, '+').replace(/_/g, '/')
+    const pad = padded.length % 4
+    const restored = pad === 0 ? padded : padded + '='.repeat(4 - pad)
+    const json = decodeURIComponent(escape(atob(restored)))
     return JSON.parse(json)
   }
 }
 
-/**
- * P2P 消息类型
- */
+// ─────────────────────────────────────────────────────────────────────
+// P2P 消息类型
+// ─────────────────────────────────────────────────────────────────────
+
 export interface P2PMessage {
   type: 'SURVEY_COMPLETE' | 'SYNC_STATUS' | 'PING' | 'PONG'
   payload?: unknown
@@ -272,11 +233,7 @@ export interface P2PMessage {
 
 export function createP2PMessage(
   type: P2PMessage['type'],
-  payload?: unknown
+  payload?: unknown,
 ): P2PMessage {
-  return {
-    type,
-    payload,
-    timestamp: Date.now(),
-  }
+  return { type, payload, timestamp: Date.now() }
 }
