@@ -7,6 +7,7 @@ import { buildInviteUrl } from '@/services/url/inviteCodec'
 import { isAllAnswered } from '@/services/survey/ScoreCalculator'
 import { buildSoloReport, buildSoloShareText } from '@/services/solo'
 import { SoloReportCard } from '@/components/solo'
+import { FitHeight } from '@/components/ui'
 import { SHARE_BRAND, siteUrl } from '@/services/story'
 
 export default function InvitePage() {
@@ -150,8 +151,9 @@ export default function InvitePage() {
   if (!inviteUrl) return null
 
   return (
-    <div className="min-h-[100dvh] overflow-y-auto bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-8">
-      <div className="w-full max-w-sm mx-auto flex-1 flex flex-col">
+    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-6">
+      <FitHeight className="w-full flex-1">
+      <div className="w-full max-w-sm mx-auto flex flex-col">
         {/* 标题区 */}
         <motion.div
           initial={{ opacity: 0, y: -12 }}
@@ -269,6 +271,7 @@ export default function InvitePage() {
           </button>
         </div>
       </div>
+      </FitHeight>
     </div>
   )
 }

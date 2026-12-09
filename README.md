@@ -88,13 +88,15 @@ src/
 │   ├── solo/               # 单人关系名片（答完立即给，不依赖对方）
 │   │   └── SoloReportCard.tsx
 │   └── results/            # 结果页 + 海报分享
-│       ├── TipCard.tsx         # 结果页末尾的自愿赞赏卡片
+│       ├── TipCard.tsx         # 分享页末尾的自愿赞赏卡片
 │       ├── CoupleSummaryCard.tsx # 第一页前置：共同发光 + 补一课
+│       ├── ActionCards.tsx     # 第 4 页：本周任务卡（复制话术 + 标记完成）
+│       ├── HistoryDeltaCard.tsx # 第 4 页：和上次比（跨次变化）
 │       └── share/          # 海报渲染（PosterRadar, SharePoster, PosterThemeTokens ...）
 ├── config/
 │   └── tip.ts              # 赞赏开关 + 收款码路径
 ├── pages/
-│   ├── HomePage.tsx            # 首屏（价值主张 + CTA + 飘浮爱心）
+│   ├── HomePage.tsx            # 首屏（价值主张 + 复测提醒 + CTA + 飘浮爱心）
 │   ├── ModeSelectPage.tsx      # 三种模式选择 + 统一身份选择面板
 │   ├── LocalModePage.tsx       # 本地换人中间态（谁先答完 → 提示换人）
 │   ├── SurveyPage.tsx          # 答题页（按 participant 切主题色）
@@ -103,6 +105,7 @@ src/
 ├── store/
 │   ├── surveyStore.ts          # participant / answers / currentIndex（Zustand persist）
 │   ├── resultsStore.ts         # resultsA / resultsB / names
+│   ├── historyStore.ts         # 跨次快照（独立 key，不被 reset 清空）
 │   └── connectionStore.ts      # mode（'local' | 'lan' | 'cloud'）
 ├── services/
 │   ├── survey/
@@ -110,6 +113,10 @@ src/
 │   ├── solo/
 │   │   ├── soloReport.ts       # 单人画像（风格/超能力/说明书/维度档位）
 │   │   └── soloShare.ts        # 半程分享文案（先个人结论，再解锁合盘）
+│   ├── history/
+│   │   └── historyService.ts   # 快照指纹 / 跨次对比 / 复测提醒
+│   ├── actions/
+│   │   └── actionCards.ts      # 本周任务卡（可复制话术）
 │   └── url/
 │       └── inviteCodec.ts      # 邀请链接编解码（base64url + gzip-free）
 ├── data/
@@ -151,9 +158,22 @@ dev server 默认开启 `host: true`，同 WiFi 手机访问 `http://<电脑IP>:
 ## 🔐 隐私
 
 - **零后端**：没有服务器、没有数据库、没有第三方分析
-- 所有数据（答案、结果、模式）只存在 **localStorage**
+- 所有数据（答案、结果、模式、跨次快照）只存在 **localStorage**；历史快照用独立 key `companion-history-storage`，重测不会被清空，最多保留 12 次
 - 邀请链接里的答案仍是 **base64url 明文**；v3 加了 7 天过期 + 校验和，只防误改/过期，不提供加密或防伪造（纯前端无密钥）
 - 海报导出 PNG 是纯前端 html-to-image，不会上传
+
+### 调试：清空本机旧数据
+
+普通用户无感；调试/自测时在任意页面 URL 加 `?debug=1`，画布左上角会出现极小的「清数据」按钮，点两次确认后清空全部 5 类本地存储（`survey-storage` / `results-storage` / `companion-history-storage` / `audio-settings` 及内存态）并刷新回首页。用于清除测试残留的答题、昵称、跨次历史，解决「旧数据清不掉」的问题。不带该参数时按钮完全不渲染。
+
+## 📐 一屏自适应（截屏完整）
+
+所有页面都放进固定设计画布（390×844）并按视口等比缩放（`components/ui/ScaleStage.tsx`），配合内容级高度自适应（`components/ui/FitHeight.tsx`）。效果：
+
+- **任意屏幕、任意宽高比**：内容完整落在一屏内，页面本身不出现滚动条（横滑分页除外，那是设计内的左右翻页）
+- **任意时间点截屏都是完整一屏**：不会因为内容偏多被裁掉底部，也不会出现「需要滚动才能看全」
+- 海报预览、完整报告、音乐按钮等浮层都在画布内同步缩放；结果页昵称/高光条数/历史卡等动态内容超长时自动等比缩小
+- 已用真实 Chrome 在 390×844 / 360×640 / 430×932 / 375×667 四种视口验证：6 个页面均无溢出、无裁切
 
 ## 🧭 结果交付架构
 
@@ -163,11 +183,13 @@ dev server 默认开启 `host: true`，同 WiFi 手机访问 `http://<电脑IP>:
 2. **半程分享**：分享文案先给个人结论，再用「TA 答完才能解锁合盘结果」制造好奇。邀请页/本地换人页都先展示名片。
 3. **双人合盘 + 行动**：结果第一页前置「共同发光的地方」和「可以一起补的一课」；分差页区分「认知分歧」与「打分尺度差」；完整报告保留深度分析。
 
+第四层是**回访闭环**：结果页第 4 页给出「本周任务卡」（1-2 张，可复制话术发给 TA、可标记完成），以及和上次测评的跨次变化。快照按答案指纹去重，存在独立 localStorage key，重测不清空；首页在距上次 ≥90 天时显示复测提醒。这样测评从一次性工具变成「关系体检 + 随访」。
+
 分享域名在 `services/story/branding.ts` 留空，运行时自动取当前站点根路径；CF Pages 换域名无需改代码。
 
 ## ☕ 自愿赞赏
 
-结果页第 4 页末尾有「请我喝杯奶茶」折叠卡片：展开后展示你的微信收款码。
+结果页第 5 页（分享与操作）末尾有「请我喝杯奶茶」折叠卡片：展开后展示你的微信收款码。
 
 - **纯展示**：不收金额、不建订单、不校验是否支付、不解锁任何功能；所有模式依旧免费。
 - **替换收款码**：用新图片覆盖 `public/tip/wechat.jpg` 即可，无需改代码。当前已是你的个人微信码。

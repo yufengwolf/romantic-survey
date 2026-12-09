@@ -54,7 +54,7 @@ export default function ModeSelectPage() {
   ]
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col justify-center px-6 relative">
+    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col justify-center px-6 relative">
       <div className="w-full max-w-sm mx-auto">
         <motion.h1
           initial={{ opacity: 0, y: -12 }}

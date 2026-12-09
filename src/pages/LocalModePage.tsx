@@ -6,6 +6,7 @@ import type { Gender } from '@/services/url/inviteCodec'
 import { buildSoloReport, buildSoloShareText } from '@/services/solo'
 import { SoloReportCard } from '@/components/solo'
 import { useCopyText } from '@/components/results/share'
+import { FitHeight } from '@/components/ui'
 import { SHARE_BRAND, siteUrl } from '@/services/story'
 
 export default function LocalModePage() {
@@ -62,7 +63,8 @@ export default function LocalModePage() {
   }
 
   return (
-    <div className="min-h-[100dvh] overflow-y-auto bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col justify-center px-6 py-8">
+    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-6">
+      <FitHeight className="w-full flex-1">
       <div className="w-full max-w-sm mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -119,6 +121,7 @@ export default function LocalModePage() {
           </button>
         </motion.div>
       </div>
+      </FitHeight>
     </div>
   )
 }

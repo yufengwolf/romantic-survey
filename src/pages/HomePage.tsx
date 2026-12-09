@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { sections } from '@/data/questions'
+import { useHistoryStore } from '@/store'
+import { buildRetestHint } from '@/services/history'
 
 // 飘浮爱心装饰
 function FloatingHearts() {
@@ -43,6 +45,8 @@ const valueProps = [
 export default function HomePage() {
   const navigate = useNavigate()
   const [shareTip, setShareTip] = useState<string | null>(null)
+  const snapshots = useHistoryStore((s) => s.snapshots)
+  const retest = buildRetestHint(snapshots)
 
   const handleShare = async () => {
     const url = window.location.href
@@ -61,7 +65,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col">
+    <div className="relative h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col">
       <FloatingHearts />
 
       <div className="relative z-10 flex-1 flex items-center justify-center px-6 py-10">
@@ -111,12 +115,31 @@ export default function HomePage() {
               transition={{ delay: 0.45 }}
               className="mt-8"
             >
+              {retest && (
+                <div className="mb-3 rounded-2xl border border-rose-100 bg-white/80 px-4 py-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-rose-700">
+                        {retest.needsRetest
+                          ? `距上次测评已 ${retest.daysSince} 天`
+                          : `上次测评 · ${retest.daysSince} 天前`}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-rose-400 truncate">
+                        {retest.snapshot.names.a} ♥ {retest.snapshot.names.b} · 默契 {retest.snapshot.telepathyPercent}%
+                        {retest.needsRetest && ' · 关系会变，值得再看一次'}
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-lg">📈</span>
+                  </div>
+                </div>
+              )}
+
               <motion.button
                 whileTap={{ scale: 0.97 }}
                 onClick={() => navigate('/mode')}
                 className="w-full h-14 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white text-lg font-semibold shadow-lg shadow-rose-200/80"
               >
-                开始测评
+                {retest ? '再测一次，看看变化' : '开始测评'}
               </motion.button>
 
               <div className="mt-3">

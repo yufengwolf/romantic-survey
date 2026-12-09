@@ -5,11 +5,12 @@ import LocalModePage from './pages/LocalModePage'
 import SurveyPage from './pages/SurveyPage'
 import InvitePage from './pages/InvitePage'
 import ResultsPage from './pages/ResultsPage'
-import { MusicControl } from './components/ui'
+import { MusicControl, ScaleStage } from './components/ui'
+import { DebugClearButton } from './components/ui/DebugClearButton'
 
 function App() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <ScaleStage>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/mode" element={<ModeSelectPage />} />
@@ -20,7 +21,8 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <MusicControl />
-    </div>
+      <DebugClearButton />
+    </ScaleStage>
   )
 }
 

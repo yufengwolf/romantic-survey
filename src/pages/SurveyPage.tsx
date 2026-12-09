@@ -204,7 +204,7 @@ export default function SurveyPage() {
   // ═══ hydration 或错误处理占位 ═══
   if (!hydrated) {
     return (
-      <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100">
+      <div className="h-full flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100">
         <div className="text-sm text-rose-400">加载中…</div>
       </div>
     )
@@ -212,7 +212,7 @@ export default function SurveyPage() {
 
   if (inviteError) {
     return (
-      <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100 px-6">
+      <div className="h-full flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100 px-6">
         <div className="text-center">
           <div className="text-4xl mb-3">😿</div>
           <p className="text-rose-950 font-medium mb-1">链接无效</p>
@@ -230,7 +230,7 @@ export default function SurveyPage() {
 
   if (!currentQuestion) {
     return (
-      <div className="h-[100dvh] flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100 px-6">
+      <div className="h-full flex items-center justify-center bg-gradient-to-b from-rose-50 to-rose-100 px-6">
         <div className="text-center">
           <div className="text-4xl mb-3">🌸</div>
           <p className="text-rose-950 font-medium mb-1">没有找到题目</p>
@@ -247,7 +247,7 @@ export default function SurveyPage() {
   }
 
   return (
-    <div className={`h-[100dvh] overflow-hidden ${theme.bg} flex flex-col`}>
+    <div className={`h-full overflow-hidden ${theme.bg} flex flex-col`}>
       <div className="flex-1 min-h-0 w-full max-w-md mx-auto px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col">
         {/* 顶部：身份 + 当前维度 + 退出 + 进度 */}
         <div className="shrink-0 mb-4">

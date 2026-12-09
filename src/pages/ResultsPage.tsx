@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FullReportPanel, TipCard, CoupleSummaryCard } from '@/components/results'
+import {
+  FullReportPanel,
+  TipCard,
+  CoupleSummaryCard,
+  ActionCards,
+  HistoryDeltaCard,
+} from '@/components/results'
+import { FitHeight } from '@/components/ui'
 import {
   NicknameBar,
   RevealMoment,
@@ -13,10 +20,12 @@ import {
   shouldPlayReveal,
   useCopyText,
 } from '@/components/results/share'
-import { useResultsStore, useSurveyStore, useConnectionStore } from '@/store'
+import { useResultsStore, useSurveyStore, useConnectionStore, useHistoryStore } from '@/store'
 import { buildStory, buildShareText, SHARE_BRAND } from '@/services/story'
+import { buildHistorySummary, snapshotFingerprint } from '@/services/history'
+import { buildActionCards } from '@/services/actions'
 
-const PAGE_COUNT = 4
+const PAGE_COUNT = 5
 
 export default function ResultsPage() {
   const navigate = useNavigate()
@@ -30,8 +39,18 @@ export default function ResultsPage() {
   const resetResults = useResultsStore((s) => s.reset)
   const fullReset = useSurveyStore((s) => s.fullReset)
   const resetConnection = useConnectionStore((s) => s.reset)
+  const snapshots = useHistoryStore((s) => s.snapshots)
+  const recordSnapshot = useHistoryStore((s) => s.recordSnapshot)
+  const toggleAction = useHistoryStore((s) => s.toggleAction)
 
   const comparison = getComparison()
+
+  // 历史/行动卡：用纯指纹定位当前快照，写入放在 effect 里避免渲染期 setState
+  const fingerprint =
+    resultsA && resultsB ? snapshotFingerprint(resultsA, resultsB) : ''
+  const currentSnapshot = snapshots.find((s) => s.id === fingerprint)
+  const historySummary = buildHistorySummary(snapshots)
+  const actionCards = comparison ? buildActionCards(comparison) : []
 
   // 派生故事包（纯展示层计算，不影响评分数据）
   const story = useMemo(
@@ -70,6 +89,16 @@ export default function ResultsPage() {
     }
   }, [resultsA, resultsB, navigate])
 
+  // 双人结果齐全时记录快照（同答案去重）。
+  // 刻意不依赖 names：昵称输入是高频操作，不应每次按键都写历史快照。
+  // 海报/分享上的昵称由 resultsStore 实时提供，历史里的旧昵称不影响展示。
+  useEffect(() => {
+    if (resultsA && resultsB) {
+      recordSnapshot(names, resultsA, resultsB)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultsA, resultsB, recordSnapshot])
+
   if (!comparison || !resultsA || !resultsB || !story) {
     return null
   }
@@ -90,7 +119,7 @@ export default function ResultsPage() {
   }
 
   return (
-    <div className={`h-[100dvh] overflow-hidden ${theme.page.bg} flex flex-col`}>
+    <div className={`h-full overflow-hidden ${theme.page.bg} flex flex-col`}>
       {/* 揭晓动画（同一结果只播一次） */}
       <AnimatePresence>
         {!revealDone && (
@@ -134,36 +163,70 @@ export default function ResultsPage() {
         className="flex-1 min-h-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar overscroll-x-contain"
       >
         {/* 第 1 页：类型 + 默契 */}
-        <section className="w-full shrink-0 snap-center h-full flex flex-col justify-center px-6 py-4 overflow-y-auto no-scrollbar">
-          <HeroShareCard story={story} theme={theme} />
-          <div className="mt-8 max-w-xs mx-auto w-full">
-            <NicknameBar theme={theme} />
-          </div>
-          {comparison && (
-            <div className="mt-4 max-w-xs mx-auto w-full">
-              <CoupleSummaryCard comparison={comparison} />
+        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
+          <FitHeight className="h-full">
+            <div>
+              <HeroShareCard story={story} theme={theme} />
+              <div className="mt-6 max-w-xs mx-auto w-full">
+                <NicknameBar theme={theme} />
+              </div>
+              {comparison && (
+                <div className="mt-3 max-w-xs mx-auto w-full">
+                  <CoupleSummaryCard comparison={comparison} />
+                </div>
+              )}
             </div>
-          )}
+          </FitHeight>
         </section>
 
         {/* 第 2 页：高光时刻 */}
-        <section className="w-full shrink-0 snap-center h-full flex flex-col justify-center px-6 py-4 overflow-y-auto no-scrollbar">
-          <HighlightCards story={story} theme={theme} />
-          <SwipeHint page={page} theme={theme} />
+        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
+          <FitHeight className="h-full">
+            <div>
+              <HighlightCards story={story} theme={theme} />
+              <SwipeHint page={page} theme={theme} />
+            </div>
+          </FitHeight>
         </section>
 
         {/* 第 3 页：分差 / 讨论话题 */}
-        <section className="w-full shrink-0 snap-center h-full flex flex-col justify-center px-6 py-4 overflow-y-auto no-scrollbar">
-          <DiffHighlight
-            comparison={comparison}
-            theme={theme}
-            names={names}
-            onOpenReport={() => setReportOpen(true)}
-          />
+        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
+          <FitHeight className="h-full">
+            <DiffHighlight
+              comparison={comparison}
+              theme={theme}
+              names={names}
+              onOpenReport={() => setReportOpen(true)}
+            />
+          </FitHeight>
         </section>
 
-        {/* 第 4 页：分享与操作 */}
-        <section className="w-full shrink-0 snap-center h-full flex flex-col justify-center px-6 py-4 overflow-y-auto no-scrollbar">
+        {/* 第 4 页：带走一课 + 跨次变化 */}
+        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
+          <FitHeight className="h-full">
+            <div>
+              {historySummary && (
+                <div className="mb-3">
+                  <HistoryDeltaCard summary={historySummary} />
+                </div>
+              )}
+              {currentSnapshot && (
+                <ActionCards
+                  cards={actionCards}
+                  snapshotId={currentSnapshot.id}
+                  done={currentSnapshot.actionDone}
+                  onToggle={toggleAction}
+                  theme={theme}
+                />
+              )}
+            </div>
+          </FitHeight>
+        </section>
+
+        {/* 第 5 页：分享与操作 */}
+        <section className="w-full shrink-0 snap-center h-full px-6 py-3">
+          <FitHeight className="h-full">
+          <div>
           {/* 迷你海报预览卡：填满上部空白，形成"可分享物"的既视感 */}
           <div className="text-center mb-4">
             <div className={`text-xs tracking-[0.3em] ${theme.page.subtext}`}>
@@ -235,6 +298,8 @@ export default function ResultsPage() {
             </button>
             <TipCard />
           </div>
+          </div>
+          </FitHeight>
         </section>
       </div>
 
@@ -288,7 +353,7 @@ export default function ResultsPage() {
 
 // 滑页提示：非最后一页时显示
 function SwipeHint({ page, theme }: { page: number; theme: { page: { subtext: string } } }) {
-  if (page !== 1 && page !== 2) return null
+  if (page !== 1 && page !== 2 && page !== 3) return null
   return (
     <motion.p
       animate={{ x: [0, 6, 0] }}
