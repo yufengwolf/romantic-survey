@@ -35,9 +35,9 @@ function FloatingHearts() {
 
 // 价值主张
 const valueProps = [
-  { icon: '🫶', title: '25 道题，看穿默契', desc: '5 个维度拆解你们的关系状态' },
-  { icon: '🔍', title: '找出认知差异', desc: '哪些事你们的感觉并不一样' },
-  { icon: '🖼️', title: '生成专属报告', desc: '关系类型 + 默契指数，可存成海报' },
+  { icon: '🪞', title: '先看见自己', desc: '答完立刻拿到你的关系名片' },
+  { icon: '🫶', title: '再看见我们', desc: '双人合盘，找出优势与认知差异' },
+  { icon: '🛠️', title: '带走一课', desc: '一个可执行的相处小任务，而不只是分数' },
 ]
 
 export default function HomePage() {

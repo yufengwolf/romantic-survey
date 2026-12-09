@@ -189,8 +189,8 @@ export const scoreLabels: ScoreLabel[] = [
 // 健康度评级配置
 export const healthRatingConfigs: Record<HealthRating, HealthRatingConfig> = {
   critical: {
-    label: '抢救区',
-    description: '你们的亲密关系正面临系统性风险。核心需求未被满足，沟通模式存在明显障碍。建议考虑寻求专业咨询帮助，并认真评估关系现状。',
+    label: '需要优先照顾',
+    description: '关系里有几件事已经影响到了彼此的感受，值得被优先照顾。先别急着评判对错，把最在意的一件事说清楚；如果很难开口，寻求专业咨询也是勇敢的选择。',
     color: 'text-red-600',
     bgColor: 'bg-red-50',
     borderColor: 'border-red-200',

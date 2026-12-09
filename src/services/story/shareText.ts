@@ -1,5 +1,6 @@
 import type { StoryBundle } from './types'
 import type { ShareBranding } from './branding'
+import { siteUrl } from './branding'
 import { sections } from '@/data/questions'
 
 // 维度合计分(10-40)换算 5 星
@@ -32,7 +33,7 @@ export function buildShareText(
     highlightLine,
     dims,
     '',
-    `👉 测你们的：${brand.siteUrl}`,
+    `👉 测你们的：${siteUrl(brand)}`,
     '#情侣测评 #情侣默契 #恋爱日常 #关系测试 #情侣必测',
   ].join('\n')
 }

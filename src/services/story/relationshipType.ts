@@ -49,21 +49,21 @@ export const RELATIONSHIP_TYPES: Record<RelationshipTypeId, RelationshipType> = 
   },
   rebuild: {
     id: 'rebuild',
-    name: '工地型',
+    name: '共建型',
     tagline: '关系正在翻新，图纸在我们自己手里',
     blurb: '问题不少，但还愿意一起施工',
   },
   reboot: {
     id: 'reboot',
-    name: '重启型',
-    tagline: '数据有点难看，但愿意一起做完这套题，就没打算放弃',
+    name: '重新出发型',
+    tagline: '愿意一起做完这套题，就已经是回答',
     blurb: '先谈感受，再谈对错',
   },
   pretend_sleep: {
     id: 'pretend_sleep',
-    name: '一个装睡型',
-    tagline: '一个清醒地做梦，一个懂事地装睡——醒着的那个，先开口吧',
-    blurb: '你们的分数差距，比想象中大',
+    name: '感受时差型',
+    tagline: '你们都在爱，只是爱的时刻表不一样',
+    blurb: '分数有落差，但先开口的人会先赢',
   },
   unspoken: {
     id: 'unspoken',

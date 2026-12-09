@@ -3,6 +3,10 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useSurveyStore, useResultsStore } from '@/store'
 import type { Gender } from '@/services/url/inviteCodec'
+import { buildSoloReport, buildSoloShareText } from '@/services/solo'
+import { SoloReportCard } from '@/components/solo'
+import { useCopyText } from '@/components/results/share'
+import { SHARE_BRAND, siteUrl } from '@/services/story'
 
 export default function LocalModePage() {
   const navigate = useNavigate()
@@ -10,7 +14,11 @@ export default function LocalModePage() {
   const doneWho = useResultsStore((s) => (s.resultsA ? 'A' : s.resultsB ? 'B' : null))
   const secondWho: Gender | null = doneWho === 'A' ? 'B' : doneWho === 'B' ? 'A' : null
   const names = useResultsStore((s) => s.names)
+  const doneResults = useResultsStore((s) => s.resultsA ?? s.resultsB)
   const { reset } = useSurveyStore()
+  const { copied, copy } = useCopyText()
+
+  const report = doneResults ? buildSoloReport(doneResults) : null
 
   // 从 ModeSelectPage 进来（带 state.gender）→ 直接进答题
   const stateGender = (location.state as { gender?: Gender } | null)?.gender
@@ -35,6 +43,18 @@ export default function LocalModePage() {
     navigate('/survey')
   }
 
+  const handleCopySolo = () => {
+    if (!report) return
+    copy(
+      buildSoloShareText(
+        report,
+        labelOf(doneWho),
+        labelOf(secondWho),
+        siteUrl(SHARE_BRAND)
+      )
+    )
+  }
+
   const handleRestart = () => {
     useSurveyStore.getState().fullReset()
     useResultsStore.getState().reset()
@@ -42,7 +62,7 @@ export default function LocalModePage() {
   }
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col justify-center px-6">
+    <div className="min-h-[100dvh] overflow-y-auto bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col justify-center px-6 py-8">
       <div className="w-full max-w-sm mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -62,9 +82,22 @@ export default function LocalModePage() {
               {labelOf(doneWho)} 已完成 25 题
             </div>
             <div className="text-xs opacity-80 mt-1">
-              请把手机交给 {labelOf(secondWho)}
+              先看看你的名片，再交给 {labelOf(secondWho)}
             </div>
           </div>
+
+          {report && (
+            <div className="pt-2">
+              <SoloReportCard report={report} selfName={labelOf(doneWho)} />
+            </div>
+          )}
+
+          <button
+            onClick={handleCopySolo}
+            className="w-full h-11 rounded-2xl border border-rose-200 bg-white/85 text-sm font-medium text-rose-500"
+          >
+            {copied ? '名片已复制 ✓' : '复制我的关系名片'}
+          </button>
 
           {/* 继续答题按钮（按后答者主题色） */}
           <button

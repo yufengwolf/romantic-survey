@@ -1,5 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import type { StoryBundle, ShareBranding } from '@/services/story'
+import { qrTarget } from '@/services/story'
 import { sections } from '@/data/questions'
 import type { PosterTheme } from './PosterThemeTokens'
 import { PosterRadar } from './PosterRadar'
@@ -281,7 +282,7 @@ export function SharePoster({ story, theme, brand }: SharePosterProps) {
           }}
         >
           <QRCodeSVG
-            value={brand.qrTarget}
+            value={qrTarget(brand)}
             size={84}
             fgColor={theme.qrColor}
             bgColor={theme.qrBg}

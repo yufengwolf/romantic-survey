@@ -11,7 +11,12 @@ export { TELEPATHY_TIERS, computeTelepathy } from './telepathy'
 export { RELATIONSHIP_TYPES, computeRelationshipType } from './relationshipType'
 export { computeHighlights } from './highlights'
 export { buildShareText } from './shareText'
-export { SHARE_BRAND } from './branding'
+export {
+  SHARE_BRAND,
+  currentSiteUrl,
+  siteUrl,
+  qrTarget,
+} from './branding'
 export type { ShareBranding } from './branding'
 
 /**

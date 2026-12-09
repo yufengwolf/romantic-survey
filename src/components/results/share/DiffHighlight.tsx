@@ -18,6 +18,13 @@ export function DiffHighlight({
 }: DiffHighlightProps) {
   const items = comparison.discussionItems.slice(0, 3)
   const total = comparison.totalDifference
+  // 逐题几乎一致但总分差很大：这是打分尺度差，不是认知分歧
+  const scaleGap =
+    comparison.discussionItems.length === 0 && total >= 10
+  const stricter =
+    comparison.myResults.totalScore < comparison.partnerResults.totalScore
+      ? names.a
+      : names.b
 
   return (
     <div className="w-full">
@@ -26,7 +33,11 @@ export function DiffHighlight({
           认 知 差 异
         </div>
         <h2 className={`text-2xl font-extrabold ${theme.page.text}`}>
-          {items.length > 0 ? '你们看法最不同的地方' : '你们几乎完全同频'}
+          {items.length > 0
+            ? '你们看法最不同的地方'
+            : scaleGap
+              ? '选得一样，打分却不同'
+              : '你们几乎完全同频'}
         </h2>
         <p className={`mt-2 text-xs ${theme.page.subtext}`}>
           总分差 {total} 分 · {comparison.discussionItems.length} 个话题值得聊
@@ -39,9 +50,21 @@ export function DiffHighlight({
         >
           <div className="text-5xl mb-3">🫶</div>
           <p className={`text-sm leading-relaxed ${theme.page.text}`}>
-            25 道题你们的分差都小于 2 分，
-            <br />
-            对关系的感受高度一致
+            {scaleGap ? (
+              <>
+                25 道题你们的选择几乎一致。
+                <br />
+                分数差更多来自表达尺度：{stricter} 打分更克制。
+                <br />
+                值得聊的不是分数，而是同样的选择背后，你们是否在说同一件事。
+              </>
+            ) : (
+              <>
+                25 道题你们的分差都小于 2 分，
+                <br />
+                对关系的感受高度一致
+              </>
+            )}
           </p>
         </div>
       ) : (

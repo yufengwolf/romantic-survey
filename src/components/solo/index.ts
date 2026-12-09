@@ -1,0 +1,1 @@
+export { SoloReportCard } from './SoloReportCard'

@@ -5,12 +5,17 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useSurveyStore, useResultsStore, useConnectionStore } from '@/store'
 import { buildInviteUrl } from '@/services/url/inviteCodec'
 import { isAllAnswered } from '@/services/survey/ScoreCalculator'
+import { buildSoloReport, buildSoloShareText } from '@/services/solo'
+import { SoloReportCard } from '@/components/solo'
+import { SHARE_BRAND, siteUrl } from '@/services/story'
 
 export default function InvitePage() {
   const navigate = useNavigate()
   const answers = useSurveyStore((s) => s.answers)
   const participant = useSurveyStore((s) => s.participant)
   const names = useResultsStore((s) => s.names)
+  const resultsA = useResultsStore((s) => s.resultsA)
+  const resultsB = useResultsStore((s) => s.resultsB)
   const mode = useConnectionStore((s) => s.mode)
 
   const [copied, setCopied] = useState(false)
@@ -47,6 +52,13 @@ export default function InvitePage() {
     const initiatorName = participant === 'A' ? names.a : names.b
     return buildInviteUrl(answers, initiatorName, m, participant)
   }, [answers, names.a, names.b, mode, participant])
+
+  // 先给答完的人一份个人结论，再邀请对方解锁合盘
+  const selfResults = participant === 'A' ? resultsA : resultsB
+  const report = useMemo(
+    () => (selfResults ? buildSoloReport(selfResults) : null),
+    [selfResults]
+  )
 
   if (!hydrated) {
     return (
@@ -96,14 +108,16 @@ export default function InvitePage() {
 
   const handleShare = async () => {
     if (!inviteUrl) return
-    const initiatorName = participant === 'A' ? names.a : names.b
-    const labelA = initiatorName || (participant === 'A' ? '男生' : '女生')
-    const text = `${labelA}已经答完你们的默契测评啦，打开链接 TA 来接着答：`
-    const fullText = `${text} ${inviteUrl}`
+    const selfName = participant === 'A' ? names.a : names.b
+    const partnerName = participant === 'A' ? names.b : names.a
+    const text = report
+      ? buildSoloShareText(report, selfName, partnerName, siteUrl(SHARE_BRAND))
+      : `${selfName}答完了，打开链接 TA 来接着答：`
+    const fullText = report ? `${text}\n${inviteUrl}` : `${text} ${inviteUrl}`
     let shared = false
     try {
       if (navigator.share) {
-        await navigator.share({ title: '默契测评邀请', text, url: inviteUrl })
+        await navigator.share({ title: '我的关系名片', text, url: inviteUrl })
         shared = true
       }
     } catch {
@@ -112,7 +126,7 @@ export default function InvitePage() {
     }
     if (!shared) {
       const ok = copyFallback(fullText)
-      setShareTip(ok ? '链接和文案已复制，粘贴到微信/短信发给 TA 吧' : '复制失败，请手动长按下方链接')
+      setShareTip(ok ? '名片和链接已复制，发给 TA 解锁你们的合盘结果' : '复制失败，请手动长按下方链接')
       setTimeout(() => setShareTip(null), 3000)
     }
   }
@@ -136,7 +150,7 @@ export default function InvitePage() {
   if (!inviteUrl) return null
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-8">
+    <div className="min-h-[100dvh] overflow-y-auto bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-8">
       <div className="w-full max-w-sm mx-auto flex-1 flex flex-col">
         {/* 标题区 */}
         <motion.div
@@ -151,21 +165,30 @@ export default function InvitePage() {
                 同 WiFi 下，叫 TA 扫一下就能接力
               </h1>
               <p className="text-sm text-rose-400">
-                两台手机在同一局域网，{names.a} 的答案已打包进链接
+                你的个人名片已生成，叫 TA 扫码接力解锁合盘
               </p>
             </>
           ) : (
             <>
               <div className="text-4xl mb-3">💗</div>
               <h1 className="text-2xl font-bold text-rose-950 mb-1">
-                完成啦，把 TA 请来接力吧
+                完成啦，先看看你是哪一种
               </h1>
               <p className="text-sm text-rose-400">
-                {names.a} 的 25 题答案已经打包进链接，发给 TA 就能接着答
+                你的 25 题答案已经变成一张个人关系名片
               </p>
             </>
           )}
         </motion.div>
+
+        {report && (
+          <div className="mb-5">
+            <SoloReportCard
+              report={report}
+              selfName={participant === 'A' ? names.a : names.b}
+            />
+          </div>
+        )}
 
         {/* 二维码卡 */}
         <motion.div
@@ -184,7 +207,7 @@ export default function InvitePage() {
             />
           </div>
           <p className="text-xs text-rose-400 text-center">
-            让 TA 扫上方二维码，或点下方按钮直接发链接
+            把名片和链接发给 TA，一起解锁你们的合盘结果
           </p>
         </motion.div>
 
@@ -199,7 +222,7 @@ export default function InvitePage() {
             onClick={handleShare}
             className="w-full h-14 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-400 text-white text-lg font-semibold shadow-lg shadow-rose-200"
           >
-            发给 TA
+            发名片给 TA
           </button>
 
           <button

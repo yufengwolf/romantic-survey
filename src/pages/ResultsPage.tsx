@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FullReportPanel, TipCard } from '@/components/results'
+import { FullReportPanel, TipCard, CoupleSummaryCard } from '@/components/results'
 import {
   NicknameBar,
   RevealMoment,
@@ -139,6 +139,11 @@ export default function ResultsPage() {
           <div className="mt-8 max-w-xs mx-auto w-full">
             <NicknameBar theme={theme} />
           </div>
+          {comparison && (
+            <div className="mt-4 max-w-xs mx-auto w-full">
+              <CoupleSummaryCard comparison={comparison} />
+            </div>
+          )}
         </section>
 
         {/* 第 2 页：高光时刻 */}

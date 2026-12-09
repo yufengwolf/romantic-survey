@@ -85,8 +85,11 @@ src/
 │   ├── ui/                 # 通用组件（MusicControl, MiniProgress, Modal ...）
 │   ├── survey/             # 答题相关
 │   │   └── QuestionCard.tsx    # 评分选项卡（variant='female'|'male' 主题化）
+│   ├── solo/               # 单人关系名片（答完立即给，不依赖对方）
+│   │   └── SoloReportCard.tsx
 │   └── results/            # 结果页 + 海报分享
 │       ├── TipCard.tsx         # 结果页末尾的自愿赞赏卡片
+│       ├── CoupleSummaryCard.tsx # 第一页前置：共同发光 + 补一课
 │       └── share/          # 海报渲染（PosterRadar, SharePoster, PosterThemeTokens ...）
 ├── config/
 │   └── tip.ts              # 赞赏开关 + 收款码路径
@@ -104,6 +107,9 @@ src/
 ├── services/
 │   ├── survey/
 │   │   └── ScoreCalculator.ts  # 分数计算 + 差异分析
+│   ├── solo/
+│   │   ├── soloReport.ts       # 单人画像（风格/超能力/说明书/维度档位）
+│   │   └── soloShare.ts        # 半程分享文案（先个人结论，再解锁合盘）
 │   └── url/
 │       └── inviteCodec.ts      # 邀请链接编解码（base64url + gzip-free）
 ├── data/
@@ -148,6 +154,16 @@ dev server 默认开启 `host: true`，同 WiFi 手机访问 `http://<电脑IP>:
 - 所有数据（答案、结果、模式）只存在 **localStorage**
 - 邀请链接里的答案仍是 **base64url 明文**；v3 加了 7 天过期 + 校验和，只防误改/过期，不提供加密或防伪造（纯前端无密钥）
 - 海报导出 PNG 是纯前端 html-to-image，不会上传
+
+## 🧭 结果交付架构
+
+核心不是「测完看分数」，而是三层递进的价值交付：
+
+1. **单人画像**：A/B 答完 25 题立刻拿到「关系名片」（关系风格、超能力、给 TA 的说明书、五维档位）。不伪造双人默契。
+2. **半程分享**：分享文案先给个人结论，再用「TA 答完才能解锁合盘结果」制造好奇。邀请页/本地换人页都先展示名片。
+3. **双人合盘 + 行动**：结果第一页前置「共同发光的地方」和「可以一起补的一课」；分差页区分「认知分歧」与「打分尺度差」；完整报告保留深度分析。
+
+分享域名在 `services/story/branding.ts` 留空，运行时自动取当前站点根路径；CF Pages 换域名无需改代码。
 
 ## ☕ 自愿赞赏
 
