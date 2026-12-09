@@ -1,12 +1,12 @@
 /**
- * WebRTC P2P 连接服务（极简信令）
+ * WebRTC P2P 连接服务（极简信令 + gzip 压缩）
  * 局域网内两台设备直连，无需中间服务器
  *
  * 编码体积极限优化：
  *   - 同 WiFi 下，只需要一个 host candidate 就能直连
- *   - 等待 setLocalDescription 自动追加 a=candidate: 行到 SDP
- *   - 编码时只传 SDP 对象（iceCandidates 数组根本不用带）
- *   - 预期 Offer/Answer 码 ≈ 800~1000 字符，QRCode M 级（2331）装得下
+ *   - SDP 文本经 gzip 压缩（重复字段 a=ice-pwd/fingerprint/candidate 被彻底吃紧）
+ *   - 编码 base64url，预期 Offer/Answer 码 ≈ 400~600 字符
+ *   - QRCode M 级上限 2331 字符，400-600 轻松装下且扫得稳
  */
 
 export interface SignalingData {
@@ -30,10 +30,6 @@ export class PeerConnectionService {
     this.callbacks = callbacks || {}
   }
 
-  /**
-   * 创建 Offer（发起方）
-   * 等第一个 host candidate 追加到 SDP 后立刻返回
-   */
   async createOffer(): Promise<string> {
     await this.initPeerConnection()
 
@@ -44,19 +40,16 @@ export class PeerConnectionService {
     const offer = await this.pc!.createOffer()
     await this.pc!.setLocalDescription(offer)
 
-    // 关键：等 ICE 收集第一个 host candidate —— 浏览器会把它追加进 localDescription.sdp 的 a=candidate: 行
+    // 等 ICE 把 host candidate 追加进 SDP 的 a=candidate: 行
     await this.waitForOneHostCandidate()
 
     return this.encode({ sdp: this.pc!.localDescription!.toJSON() })
   }
 
-  /**
-   * 处理 Offer + 创建 Answer（加入方）
-   */
   async handleOfferAndCreateAnswer(offerCode: string): Promise<string> {
     await this.initPeerConnection()
 
-    const { sdp: offerSdp } = this.decode(offerCode)
+    const { sdp: offerSdp } = await this.decode(offerCode)
     await this.pc!.setRemoteDescription(new RTCSessionDescription(offerSdp))
 
     const answer = await this.pc!.createAnswer()
@@ -66,16 +59,11 @@ export class PeerConnectionService {
     return this.encode({ sdp: this.pc!.localDescription!.toJSON() })
   }
 
-  /**
-   * 处理 Answer（发起方）
-   * 只需要 setRemoteDescription —— SDP 里已经带了对方的 host candidate
-   */
   async handleAnswer(answerCode: string): Promise<void> {
-    const { sdp: answerSdp } = this.decode(answerCode)
+    const { sdp: answerSdp } = await this.decode(answerCode)
     await this.pc!.setRemoteDescription(new RTCSessionDescription(answerSdp))
   }
 
-  /** 发送消息 */
   sendMessage(data: unknown): boolean {
     if (this.dataChannel?.readyState === 'open') {
       this.dataChannel.send(JSON.stringify(data))
@@ -113,16 +101,13 @@ export class PeerConnectionService {
 
     this.pc = new RTCPeerConnection({
       iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
-      // 只收一个候选，同 WiFi 一个 host 就够
       iceCandidatePoolSize: 1,
     })
 
-    // 监听连接状态
     this.pc.onconnectionstatechange = () => {
       this.callbacks.onStateChange?.(this.getState())
     }
 
-    // 监听加入方的数据通道（发起方是主动 createDataChannel）
     this.pc.ondatachannel = (event) => {
       this.dataChannel = event.channel
       this.setupDataChannel(this.dataChannel)
@@ -145,12 +130,6 @@ export class PeerConnectionService {
     }
   }
 
-  /**
-   * 等 ICE 至少收了一个 host candidate。
-   * 此时 pc.localDescription.sdp 已经被浏览器自动追加了 a=candidate: 行。
-   * 同 WiFi 下这个 candidate 就够直连了，完全不需要 Relay / SRFLX。
-   * 超时 2 秒兜底，防止极端环境卡住。
-   */
   private waitForOneHostCandidate(): Promise<void> {
     return new Promise((resolve) => {
       const timer = setTimeout(resolve, 2000)
@@ -172,19 +151,92 @@ export class PeerConnectionService {
     })
   }
 
-  /** base64url 编码：URL 安全、无 padding */
-  private encode(data: SignalingData): string {
+  // ═══════════════════════════════════════════════════════════════════════
+  // 编码 / 解码
+  //  gzip(UTF-8 bytes) → base64url
+  //  CompressionStream 原生支持，Safari 16.4+ / Chrome 80+ / Firefox 113+
+  // ═══════════════════════════════════════════════════════════════════════
+
+  private async encode(data: SignalingData): Promise<string> {
     const json = JSON.stringify(data)
-    const binary = btoa(unescape(encodeURIComponent(json)))
-    return binary.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    const encoder = new TextEncoder()
+    const input = encoder.encode(json)
+
+    // gzip 压缩
+    const gziped = await this.gzip(input)
+
+    // 二进制 → base64url
+    let binary = ''
+    const bytes = new Uint8Array(gziped)
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
   }
 
-  private decode(code: string): SignalingData {
+  private async decode(code: string): Promise<SignalingData> {
+    // base64url → 二进制
     const padded = code.replace(/-/g, '+').replace(/_/g, '/')
     const pad = padded.length % 4
     const restored = pad === 0 ? padded : padded + '='.repeat(4 - pad)
-    const json = decodeURIComponent(escape(atob(restored)))
+    const binary = atob(restored)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+
+    // gunzip
+    const inflated = await this.gunzip(bytes)
+    const json = new TextDecoder().decode(inflated)
     return JSON.parse(json)
+  }
+
+  private async gzip(input: Uint8Array): Promise<Uint8Array> {
+    if (typeof CompressionStream === 'undefined') {
+      // 老浏览器 fallback：不压缩（预期在现代浏览器里不走这条）
+      return input
+    }
+    const cs = new CompressionStream('gzip')
+    const writer = cs.writable.getWriter()
+    writer.write(input)
+    writer.close()
+    const reader = cs.readable.getReader()
+    const chunks: Uint8Array[] = []
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+    }
+    // 合并
+    const total = chunks.reduce((n, c) => n + c.length, 0)
+    const merged = new Uint8Array(total)
+    let offset = 0
+    for (const c of chunks) {
+      merged.set(c, offset)
+      offset += c.length
+    }
+    return merged
+  }
+
+  private async gunzip(input: Uint8Array): Promise<Uint8Array> {
+    if (typeof DecompressionStream === 'undefined') {
+      return input
+    }
+    const ds = new DecompressionStream('gzip')
+    const writer = ds.writable.getWriter()
+    writer.write(input)
+    writer.close()
+    const reader = ds.readable.getReader()
+    const chunks: Uint8Array[] = []
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+    }
+    const total = chunks.reduce((n, c) => n + c.length, 0)
+    const merged = new Uint8Array(total)
+    let offset = 0
+    for (const c of chunks) {
+      merged.set(c, offset)
+      offset += c.length
+    }
+    return merged
   }
 }
 
