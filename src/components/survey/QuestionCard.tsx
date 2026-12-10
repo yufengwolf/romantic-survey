@@ -77,7 +77,7 @@ export function QuestionCard({
               whileTap={{ scale: 0.97 }}
               aria-pressed={active}
               className={clsx(
-                'group relative w-full text-left p-4 rounded-2xl border-2 min-h-[64px] transition-all duration-200',
+                'group relative w-full text-left px-4 py-3 rounded-2xl border-2 transition-all duration-200',
                 active ? t.optionActive : t.optionIdle,
               )}
             >
@@ -91,10 +91,12 @@ export function QuestionCard({
                 >
                   {letter}
                 </div>
-                {/* 文字说明 */}
-                <div className="flex-1 min-w-0">
-                  <div className={clsx('font-medium', t.textLabelMain)}>{label}</div>
-                  <div className={clsx('text-sm', t.textLabelDesc)}>{description}</div>
+                {/* 文字说明：主文案 + 括号补充同一行展示 */}
+                <div className={clsx('flex-1 min-w-0 font-medium leading-snug', t.textLabelMain)}>
+                  {label}
+                  <span className={clsx('ml-1.5 font-normal text-sm', t.textLabelDesc)}>
+                    ({description})
+                  </span>
                 </div>
 
                 {/* 选中勾 */}
