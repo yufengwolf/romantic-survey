@@ -36,23 +36,23 @@ const STYLES: Record<SectionType, { name: string; tagline: string; blurb: string
     blurb: '我把认真放在细节里',
   },
   communication_quality: {
-    name: '把话说亮的人',
-    tagline: '再难的话题，我都愿意先开口',
+    name: '关系破冰师',
+    tagline: '再冷的话题，我也能聊出温度',
     blurb: '我不怕沟通，只怕冷处理',
   },
   value_alignment: {
-    name: '认真算未来的人',
-    tagline: '我在意我们是不是往同一个方向走',
+    name: '未来蓝图师',
+    tagline: '我们的以后，我早就画好草图了',
     blurb: '爱对我而言，是共同计划',
   },
   trust_security: {
-    name: '稳稳守着你的人',
-    tagline: '我不查岗，但我希望你别消失',
+    name: '安心守护师',
+    tagline: '不查岗，但我一直都在',
     blurb: '我给的爱很稳，不轻易动摇',
   },
   growth_future: {
-    name: '一起往前走的人',
-    tagline: '我总觉得关系要一起长大',
+    name: '并肩同行师',
+    tagline: '最好的爱，是和你一起往前走',
     blurb: '我最兴奋的是我们的以后',
   },
 }
