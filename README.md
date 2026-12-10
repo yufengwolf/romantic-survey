@@ -79,9 +79,9 @@ payload = { v: 3, s: "1234...25字符", m: "lan"|"cloud", i: "A"|"B", n?: "昵�
 
 ## 🧠 体系全貌（一图看懂）
 
-一张思维导图看懂「我在哪、还有哪些」——可[下载 SVG 原图](docs/mindmap.svg)直接转发：
+一张图看懂这测的是什么、你会拿到什么——可[下载高清 PNG](docs/mindmap.png) / [SVG 原图](docs/mindmap.svg) 直接转发：
 
-![测评体系思维导图](docs/mindmap.svg)
+<a href="docs/mindmap.png"><img src="docs/mindmap.png" alt="测评体系思维导图" width="360"></a>
 
 <details>
 <summary>纯文本版（GitHub 不支持 Mermaid 时展开）</summary>
@@ -89,19 +89,19 @@ payload = { v: 3, s: "1234...25字符", m: "lan"|"cloud", i: "A"|"B", n?: "昵�
 ```mermaid
 mindmap
   root((情侣关系健康度测评))
-    五维度
-      情感基础
-      沟通质量
-      价值观协调
-      信任与安全感
-      成长与未来
-    单人5身份 答完即得
+    从5个角度看看你们
+      情感基础 安全感够不够
+      沟通质量 能不能好好说话
+      价值观协调 是否往一处想
+      信任与安全感 会不会互相试探
+      成长与未来 想不想一起走下去
+    答完先看看你是哪一种
       安全感筑造师
       关系破冰师
       未来蓝图师
       安心守护师
       并肩同行师
-    双人12关系 合盘解锁
+    两人答完解锁关系名
       灵魂共振
       神仙队友
       双星同辉
@@ -114,18 +114,14 @@ mindmap
       时差恋人
       沉默守护者
       快乐搭子
-    三种模式
-      本地同屏
-      局域网扫码
-      邀请链接
-    结果交付
-      默契冲击
-      共同发光
-      高光时刻
-      认知差异
-      跨次对比
-      带走一件小事
-      海报分享
+    怎么答你说了算
+      一台手机轮流答
+      扫一扫接力答
+      发链接异地一起答
+    答完你会拿到
+      可晒的关系名片
+      默契指数与神奇同步
+      这周就能做的一件小事
 ```
 
 </details>
@@ -189,18 +185,20 @@ mindmap
 
 `docs/screenshots/` 下是可直接发小红书 / 公众号的高清截图（390×844 @2x）。重新生成：`npm run build && npm run shots`（详见 `scripts/capture-social-shots.mjs`）。
 
-| 场景 | 图片 | 用途 |
+点击缩略图查看高清大图：
+
+| 场景 | 缩略图 | 用途 |
 |---|---|---|
-| 首页价值主张 | ![首页](docs/screenshots/01-home.png) | 引导页，抛出「你们有多懂彼此」 |
-| 单人关系名片 | ![单人名片](docs/screenshots/02-solo-card.png) | 身份钩子，先晒自己再召唤 TA |
-| 邀请接力页 | ![邀请页](docs/screenshots/03-invite.png) | 二维码 + 复制链接，引导接力 |
-| 默契冲击页 | ![结果-默契](docs/screenshots/04-result-hero.png) | 关系类型 + 默契大数字 + 五维条 |
-| 高光时刻 | ![结果-高光](docs/screenshots/04-result-highlight.png) | 高度一致的瞬间 |
-| 认知差异 | ![结果-差异](docs/screenshots/04-result-diff.png) | 讨论话题，引评论区互动 |
-| 带走一件小事 | ![结果-行动](docs/screenshots/04-result-action.png) | 可复制话术，落地行动 |
-| 分享页 | ![结果-分享](docs/screenshots/04-result-share.png) | 海报 / 复制文案入口 |
-| 完整海报（暖色） | ![海报](docs/screenshots/05-poster.png) | 核心裂变图，含二维码 + 雷达图 |
-| 完整海报（深色） | ![海报深色](docs/screenshots/05-poster-starry.png) | 星空主题变体 |
+| 首页价值主张 | <a href="docs/screenshots/01-home.png"><img src="docs/screenshots/01-home.png" alt="首页" width="90"></a> | 引导页，抛出「你们有多懂彼此」 |
+| 单人关系名片 | <a href="docs/screenshots/02-solo-card.png"><img src="docs/screenshots/02-solo-card.png" alt="单人名片" width="90"></a> | 先晒自己，再召唤 TA 来答 |
+| 邀请接力页 | <a href="docs/screenshots/03-invite.png"><img src="docs/screenshots/03-invite.png" alt="邀请页" width="90"></a> | 二维码 + 复制链接，引导接力 |
+| 默契冲击页 | <a href="docs/screenshots/04-result-hero.png"><img src="docs/screenshots/04-result-hero.png" alt="结果-默契" width="90"></a> | 关系类型 + 默契大数字 + 五维条 |
+| 高光时刻 | <a href="docs/screenshots/04-result-highlight.png"><img src="docs/screenshots/04-result-highlight.png" alt="结果-高光" width="90"></a> | 高度一致的瞬间 |
+| 认知差异 | <a href="docs/screenshots/04-result-diff.png"><img src="docs/screenshots/04-result-diff.png" alt="结果-差异" width="90"></a> | 讨论话题，引评论区互动 |
+| 带走一件小事 | <a href="docs/screenshots/04-result-action.png"><img src="docs/screenshots/04-result-action.png" alt="结果-行动" width="90"></a> | 可复制话术，落地行动 |
+| 分享页 | <a href="docs/screenshots/04-result-share.png"><img src="docs/screenshots/04-result-share.png" alt="结果-分享" width="90"></a> | 海报 / 复制文案入口 |
+| 完整海报（暖色） | <a href="docs/screenshots/05-poster.png"><img src="docs/screenshots/05-poster.png" alt="海报" width="90"></a> | 最值得发的一张，含二维码 + 雷达图 |
+| 完整海报（深色） | <a href="docs/screenshots/05-poster-starry.png"><img src="docs/screenshots/05-poster-starry.png" alt="海报深色" width="90"></a> | 星空主题变体 |
 
 ## 🗺️ 项目结构
 

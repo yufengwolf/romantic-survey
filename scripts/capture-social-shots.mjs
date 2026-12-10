@@ -181,6 +181,23 @@ if (toggled) {
   await shot('05-poster-starry')
 }
 
+// 7) 思维导图 SVG -> PNG（2x 高清，便于社交平台直接转发）
+const svg = fs.readFileSync(path.join(ROOT, 'docs', 'mindmap.svg'), 'utf8')
+await send('Emulation.setDeviceMetricsOverride', {
+  width: 1200, height: 1520, deviceScaleFactor: 2, mobile: false,
+})
+await evalx(`(() => {
+  document.open()
+  document.write(${JSON.stringify(`<body style="margin:0">${svg}</body>`)})
+  document.close()
+  return true
+})()`)
+await sleep(400)
+const mindmapPng = path.join(ROOT, 'docs', 'mindmap.png')
+const mm = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
+fs.writeFileSync(mindmapPng, Buffer.from(mm.result.data, 'base64'))
+console.log('  shot -> docs/mindmap.png')
+
 ws.close()
 chrome.kill()
 server.close()

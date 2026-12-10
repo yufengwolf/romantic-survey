@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1560" width="1200" height="1560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1520" width="1200" height="1520" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff5f7"/>
@@ -17,99 +17,86 @@
     </filter>
   </defs>
 
-  <rect width="1200" height="1560" fill="url(#bg)"/>
+  <rect width="1200" height="1520" fill="url(#bg)"/>
 
   <!-- 标题 -->
-  <text x="600" y="66" text-anchor="middle" font-size="40" font-weight="800" fill="#4c0519">情侣关系健康度测评</text>
-  <text x="600" y="102" text-anchor="middle" font-size="19" fill="#fb7185">25 道题 · 5 个维度 · 三种模式 · 零后端 · 数据只留本机</text>
+  <text x="600" y="64" text-anchor="middle" font-size="42" font-weight="800" fill="#4c0519">情侣关系健康度测评</text>
+  <text x="600" y="100" text-anchor="middle" font-size="19" fill="#fb7185">25 道题，先认识自己，再邀请 TA，看看你们有多懂彼此</text>
 
-  <!-- 主流程链 -->
+  <!-- 主钩子 -->
   <g filter="url(#sh)">
-    <rect x="40" y="132" width="1120" height="96" rx="20" fill="url(#hero)"/>
+    <rect x="40" y="128" width="1120" height="92" rx="20" fill="url(#hero)"/>
   </g>
-  <text x="600" y="168" text-anchor="middle" font-size="17" fill="#fff" opacity="0.9" letter-spacing="3">完整链路</text>
-  <g font-size="17" fill="#fff" font-weight="600">
-    <text x="118" y="205">选模式</text>
-    <text x="243" y="205">→</text>
-    <text x="300" y="205">各自答 25 题</text>
-    <text x="452" y="205">→</text>
-    <text x="508" y="205">单人名片</text>
-    <text x="620" y="205">→</text>
-    <text x="676" y="205">邀请接力</text>
-    <text x="788" y="205">→</text>
-    <text x="844" y="205">双人合盘</text>
-    <text x="972" y="205">→</text>
-    <text x="1028" y="205">行动 + 复测</text>
-  </g>
+  <text x="600" y="184" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">先测你自己 · 再叫 TA 来答 · 一起解锁你们的关系答案</text>
 
   <!-- 左：5 维度 -->
-  <g filter="url(#sh)"><rect x="40" y="258" width="540" height="322" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
-  <text x="64" y="296" font-size="23" font-weight="800" fill="#be185d">◈ 五个维度</text>
-  <text x="64" y="322" font-size="14" fill="#fb7185">每题 A-D 四档 · 内部记 4-1 分 · 每题满分 4</text>
+  <g filter="url(#sh)"><rect x="40" y="248" width="540" height="300" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
+  <text x="64" y="286" font-size="23" font-weight="800" fill="#be185d">💗 从 5 个角度看看你们</text>
+  <text x="64" y="312" font-size="14" fill="#fb7185">25 道题 · 5 个维度 · 约 10 分钟</text>
   <g font-size="18" fill="#831843">
-    <text x="64" y="362">1  情感基础</text>
-    <text x="64" y="418">2  沟通质量</text>
-    <text x="64" y="474">3  价值观协调</text>
-    <text x="64" y="530">4  信任与安全感</text>
-    <text x="64" y="554">5  成长与未来</text>
+    <text x="64" y="352">1  情感基础 · 安全感够不够</text>
+    <text x="64" y="404">2  沟通质量 · 能不能好好说话</text>
+    <text x="64" y="456">3  价值观协调 · 是否往一处想</text>
+    <text x="64" y="508">4  信任与安全感 · 会不会互相试探</text>
+    <text x="64" y="536">5  成长与未来 · 想不想一起走下去</text>
   </g>
 
-  <!-- 右：单人 5 类型 -->
-  <g filter="url(#sh)"><rect x="620" y="258" width="540" height="322" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
-  <text x="644" y="296" font-size="23" font-weight="800" fill="#be185d">◈ 单人 5 种身份（答完即得）</text>
-  <text x="644" y="322" font-size="14" fill="#fb7185">按最高分维度认领 · 可截图发朋友圈</text>
+  <!-- 右：单人 5 身份 -->
+  <g filter="url(#sh)"><rect x="620" y="248" width="540" height="300" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
+  <text x="644" y="286" font-size="23" font-weight="800" fill="#be185d">✨ 答完先看看你是哪一种</text>
+  <text x="644" y="312" font-size="14" fill="#fb7185">一张属于你的关系名片，可以先晒出来</text>
   <g font-size="17" fill="#831843">
-    <text x="644" y="360">安全感筑造师　爱要说出来，更要让人感觉到</text>
-    <text x="644" y="408">关系破冰师　　再冷的话题，我也能聊出温度</text>
-    <text x="644" y="456">未来蓝图师　　我们的以后，我早就画好草图了</text>
-    <text x="644" y="504">安心守护师　　不查岗，但我一直都在</text>
-    <text x="644" y="552">并肩同行师　　最好的爱，是和你一起往前走</text>
+    <text x="644" y="350">安全感筑造师　爱要说出来，更要让人感觉到</text>
+    <text x="644" y="396">关系破冰师　　再冷的话题，我也能聊出温度</text>
+    <text x="644" y="442">未来蓝图师　　我们的以后，我早就画好草图了</text>
+    <text x="644" y="488">安心守护师　　不查岗，但我一直都在</text>
+    <text x="644" y="534">并肩同行师　　最好的爱，是和你一起往前走</text>
   </g>
 
-  <!-- 中：双人 12 类型 -->
-  <g filter="url(#sh)"><rect x="40" y="600" width="1120" height="360" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
-  <text x="64" y="638" font-size="23" font-weight="800" fill="#be185d">◈ 双人 12 类关系（合盘后解锁）</text>
-  <text x="64" y="664" font-size="14" fill="#fb7185">低分组一律积极叙事 · 名字可当身份认领 · tagline 可直接截图</text>
+  <!-- 中：双人 12 关系 -->
+  <g filter="url(#sh)"><rect x="40" y="568" width="1120" height="360" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
+  <text x="64" y="606" font-size="23" font-weight="800" fill="#be185d">💞 两个人答完，解锁你们的关系名</text>
+  <text x="64" y="632" font-size="14" fill="#fb7185">12 种关系，总有一句金句，像在说你们自己</text>
   <g font-size="17" fill="#831843">
-    <text x="64" y="706">灵魂共振　全世界 70 亿人，偏偏和你一个频率</text>
-    <text x="64" y="748">神仙队友　世界随便乱，我们永远站同一边</text>
-    <text x="64" y="790">双星同辉　各自发光，也刚好照亮同一片天</text>
-    <text x="64" y="832">恒温热恋　心动降到 37 度，是不用查岗的踏实</text>
-    <text x="64" y="874">欢喜冤家　吵是真的，没想过退场也是真的</text>
-    <text x="64" y="916">一起长大　第一次学爱人，我们允许彼此慢一点</text>
-    <text x="624" y="706">逆风同舟　牌面一般，但对面是你，这局就还能打</text>
-    <text x="624" y="748">关系 2.0　2.0 版本，更新日志由我们自己写</text>
-    <text x="624" y="790">重启心动　愿意一起做完这 25 题，就是最好的答案</text>
-    <text x="624" y="832">时差恋人　我们都在爱，只是时刻表不一样</text>
-    <text x="624" y="874">沉默守护者　不说，不代表不在意——我用行动在爱</text>
-    <text x="624" y="916">快乐搭子　和你在一起，快乐是默认设置</text>
+    <text x="64" y="674">灵魂共振　全世界 70 亿人，偏偏和你一个频率</text>
+    <text x="64" y="716">神仙队友　世界随便乱，我们永远站同一边</text>
+    <text x="64" y="758">双星同辉　各自发光，也刚好照亮同一片天</text>
+    <text x="64" y="800">恒温热恋　心动降到 37 度，是不用查岗的踏实</text>
+    <text x="64" y="842">欢喜冤家　吵是真的，没想过退场也是真的</text>
+    <text x="64" y="884">一起长大　第一次学爱人，我们允许彼此慢一点</text>
+    <text x="624" y="674">逆风同舟　牌面一般，但对面是你，这局就还能打</text>
+    <text x="624" y="716">关系 2.0　2.0 版本，更新日志由我们自己写</text>
+    <text x="624" y="758">重启心动　愿意一起做完这 25 题，就是最好的答案</text>
+    <text x="624" y="800">时差恋人　我们都在爱，只是时刻表不一样</text>
+    <text x="624" y="842">沉默守护者　不说，不代表不在意——我用行动在爱</text>
+    <text x="624" y="884">快乐搭子　和你在一起，快乐是默认设置</text>
   </g>
 
   <!-- 三模式 -->
-  <g filter="url(#sh)"><rect x="40" y="980" width="540" height="200" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
-  <text x="64" y="1018" font-size="23" font-weight="800" fill="#be185d">◈ 三种答题模式</text>
+  <g filter="url(#sh)"><rect x="40" y="948" width="540" height="196" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
+  <text x="64" y="986" font-size="23" font-weight="800" fill="#be185d">📱 怎么答，你说了算</text>
   <g font-size="17" fill="#831843">
-    <text x="64" y="1060">📱 本地同屏　一台手机轮流答</text>
-    <text x="64" y="1104">📡 局域网　　同 WiFi 扫码接力</text>
-    <text x="64" y="1148">🔗 邀请链接　异地发链接接力</text>
+    <text x="64" y="1028">一台手机　面对面轮流答</text>
+    <text x="64" y="1072">扫一扫　　同 WiFi 接力答</text>
+    <text x="64" y="1116">发链接　　异地也能一起答</text>
   </g>
 
-  <!-- 结果交付 -->
-  <g filter="url(#sh)"><rect x="620" y="980" width="540" height="200" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
-  <text x="644" y="1018" font-size="23" font-weight="800" fill="#be185d">◈ 结果页一页一主题</text>
+  <!-- 你会拿到什么 -->
+  <g filter="url(#sh)"><rect x="620" y="948" width="540" height="196" rx="20" fill="url(#card)" stroke="#fecdd3"/></g>
+  <text x="644" y="986" font-size="23" font-weight="800" fill="#be185d">🎁 答完你会拿到</text>
   <g font-size="17" fill="#831843">
-    <text x="644" y="1060">默契冲击 → 共同发光 → 高光时刻</text>
-    <text x="644" y="1104">认知差异 → 和上次比 → 带走一件小事</text>
-    <text x="644" y="1148">→ 分享 / 海报 / 赞赏</text>
+    <text x="644" y="1028">一张可以晒的关系名片</text>
+    <text x="644" y="1072">默契指数 + 你们的神奇同步</text>
+    <text x="644" y="1116">一句这周就能做的小事</text>
   </g>
 
-  <!-- 分享闭环 -->
-  <g filter="url(#sh)"><rect x="40" y="1200" width="1120" height="150" rx="20" fill="url(#hero)"/></g>
-  <text x="600" y="1246" text-anchor="middle" font-size="23" font-weight="800" fill="#fff">分享与裂变闭环</text>
-  <text x="600" y="1284" text-anchor="middle" font-size="17" fill="#fff">先晒单人身份钩子 → 召唤 TA 接力答 → 解锁双人合盘 → 生成海报/复制文案 → 带回评论区 @ 对象</text>
-  <text x="600" y="1322" text-anchor="middle" font-size="15" fill="#fff" opacity="0.9">历史快照跨次对比 · 关系会变，值得再看一次</text>
+  <!-- CTA -->
+  <g filter="url(#sh)"><rect x="40" y="1164" width="1120" height="150" rx="20" fill="url(#hero)"/></g>
+  <text x="600" y="1210" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">想测测你们是哪种？</text>
+  <text x="600" y="1248" text-anchor="middle" font-size="17" fill="#fff">扫码 / 搜同名「情侣关系健康度测评」→ 25 道题见分晓</text>
+  <text x="600" y="1286" text-anchor="middle" font-size="15" fill="#fff" opacity="0.92">把这张图发给 TA，一起开始</text>
 
   <!-- 页脚 -->
-  <text x="600" y="1400" text-anchor="middle" font-size="15" fill="#fb7185">纯前端静态应用 · 可部署到任意静态托管 · 无服务器无分析</text>
-  <text x="600" y="1428" text-anchor="middle" font-size="13" fill="#fda4af">截图自「情侣关系健康度测评」· 扫码或搜同名即可测你们的</text>
+  <text x="600" y="1360" text-anchor="middle" font-size="15" fill="#fb7185">答案只存在你们自己的手机里，放心答</text>
+  <text x="600" y="1388" text-anchor="middle" font-size="13" fill="#fda4af">情 侣 关 系 健 康 度 测 评</text>
 </svg>
