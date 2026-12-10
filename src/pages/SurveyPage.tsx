@@ -55,30 +55,34 @@ export default function SurveyPage() {
     const decoded = decodeInviteFromSearch(window.location.search)
     if (!decoded) return
 
-    if (resultsA) {
-      const url = new URL(window.location.href)
-      url.searchParams.delete('a')
-      window.history.replaceState({}, '', url.pathname)
-      return
-    }
+    // 性别以 URL 显式字段 i 为准（token 内的 i 兜底）。
+    // 女生(B)先答时 initiator=B，答案必须落到 resultsB，不能再写死 resultsA。
+    const params = new URLSearchParams(window.location.search)
+    const urlI = params.get('i')
+    const initiator: Gender = urlI === 'A' || urlI === 'B' ? urlI : decoded.initiator
+    const receiver: Gender = initiator === 'A' ? 'B' : 'A'
 
-    const resultsFromA = calculateResults(decoded.answers)
-    setResultsA(resultsFromA)
-    // 从 URL 参数读取来源模式（lan=同 WiFi 免费 / cloud=异地接力）
+    const inviterResults = calculateResults(decoded.answers)
+    if (initiator === 'A') setResultsA(inviterResults)
+    else setResultsB(inviterResults)
+
+    // 来源模式（lan=同 WiFi 接力 / cloud=隔空接力）
     setMode(decoded.mode)
     if (decoded.initiatorName) {
       const nextNames = { ...names }
-      if (decoded.initiator === 'A') nextNames.a = decoded.initiatorName
+      if (initiator === 'A') nextNames.a = decoded.initiatorName
       else nextNames.b = decoded.initiatorName
       setNames(nextNames)
     }
 
+    // 无条件按链接重置身份：本机残留的旧身份/旧答案不能挡住新邀请
     useSurveyStore.getState().fullReset()
-    // 发起方是 A 就自动走 B，发起方是 B 就自动走 A
-    useSurveyStore.getState().setParticipant(decoded.receiverGender)
+    useSurveyStore.getState().setParticipant(receiver)
 
     const url = new URL(window.location.href)
     url.searchParams.delete('a')
+    url.searchParams.delete('m')
+    url.searchParams.delete('i')
     window.history.replaceState({}, '', url.pathname)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated])
@@ -96,7 +100,8 @@ export default function SurveyPage() {
   useEffect(() => {
     if (!hydrated) return
     if (inviteError) return
-    if (!participant) {
+    // 读实时值：邀请 effect 在同一帧已 setParticipant 时，不能再把接收方踢回 /mode
+    if (!useSurveyStore.getState().participant) {
       // 有 mode 说明从 ModeSelectPage 进来 → setParticipant 大概率被 persist hydration 覆盖了
       if (mode === 'local' || mode === 'lan' || mode === 'cloud') {
         useSurveyStore.getState().setParticipant(stateGender ?? 'A')
@@ -180,8 +185,8 @@ export default function SurveyPage() {
       if (isLocal) {
         navigate(resultsB ? '/results' : '/local')
       } else {
-        // 邀请接力：A 先答完 → 进 InvitePage 生成链接发给 B
-        navigate('/invite')
+        // 对方(B)已答完 → 直接合盘；否则 A 先答完 → 生成链接发给 B
+        navigate(resultsB ? '/results' : '/invite')
       }
     } else {
       setResultsB(results)

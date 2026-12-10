@@ -180,5 +180,7 @@ export function buildInviteUrl(
   const url = new URL(`${base}${path}`, window.location.origin)
   url.searchParams.set('a', token)
   url.searchParams.set('m', mode)
+  // 显式带发起方性别：接收方据此判断自己身份，避免把女生答案当成男生
+  url.searchParams.set('i', initiator)
   return url.toString()
 }

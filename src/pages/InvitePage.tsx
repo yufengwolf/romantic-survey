@@ -150,8 +150,38 @@ export default function InvitePage() {
 
   if (!inviteUrl) return null
 
+  // 配色按发起方性别：男生(A)=蓝，女生(B)=粉
+  const isMale = participant === 'A'
+  const theme = isMale
+    ? {
+        bg: 'bg-gradient-to-b from-sky-50 via-indigo-50 to-sky-100',
+        title: 'text-sky-950',
+        sub: 'text-sky-500',
+        card: 'border-sky-100 shadow-[0_20px_44px_-22px_rgba(37,99,235,0.4)]',
+        qrBorder: 'border-sky-50',
+        cardTitle: 'text-sky-900',
+        cardSub: 'text-sky-500',
+        primary: 'bg-gradient-to-r from-sky-400 to-indigo-400 shadow-sky-200',
+        secondary: 'border-sky-100 text-sky-600',
+        dim: 'text-sky-400',
+        dot: 'text-sky-300',
+      }
+    : {
+        bg: 'bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100',
+        title: 'text-rose-950',
+        sub: 'text-rose-400',
+        card: 'border-rose-100 shadow-[0_20px_44px_-22px_rgba(190,24,93,0.4)]',
+        qrBorder: 'border-rose-50',
+        cardTitle: 'text-rose-900',
+        cardSub: 'text-rose-400',
+        primary: 'bg-gradient-to-r from-rose-400 to-pink-400 shadow-rose-200',
+        secondary: 'border-rose-100 text-rose-600',
+        dim: 'text-rose-300',
+        dot: 'text-rose-200',
+      }
+
   return (
-    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-5 py-3">
+    <div className={`h-full overflow-hidden ${theme.bg} flex flex-col px-5 py-3`}>
       <FitHeight className="w-full flex-1" minScale={0.7}>
       <div className="w-full flex flex-col gap-3">
         {/* 标题：一行说清，字号克制 */}
@@ -160,10 +190,10 @@ export default function InvitePage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center"
         >
-          <h1 className="text-lg font-bold text-rose-950">
+          <h1 className={`text-lg font-bold ${theme.title}`}>
             {mode === 'lan' ? '📡 扫码接力，解锁合盘' : '💗 答完了，邀请 TA 接力'}
           </h1>
-          <p className="mt-0.5 text-xs text-rose-400">先看看你的名片，再叫 TA 来答</p>
+          <p className={`mt-0.5 text-xs ${theme.sub}`}>先看看你的名片，再叫 TA 来答</p>
         </motion.div>
 
         {report && (
@@ -178,9 +208,9 @@ export default function InvitePage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-white/90 backdrop-blur-sm border border-rose-100 rounded-2xl p-3 flex items-center gap-3 shadow-[0_20px_44px_-22px_rgba(190,24,93,0.4)]"
+          className={`bg-white/90 backdrop-blur-sm border ${theme.card} rounded-2xl p-3 flex items-center gap-3`}
         >
-          <div className="shrink-0 bg-white rounded-lg p-1.5 border border-rose-50">
+          <div className={`shrink-0 bg-white rounded-lg p-1.5 border ${theme.qrBorder}`}>
             <QRCodeSVG
               value={inviteUrl}
               size={92}
@@ -190,8 +220,8 @@ export default function InvitePage() {
             />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-rose-900">让 TA 扫一下</div>
-            <p className="mt-1 text-[11px] leading-snug text-rose-400">
+            <div className={`text-sm font-semibold ${theme.cardTitle}`}>让 TA 扫一下</div>
+            <p className={`mt-1 text-[11px] leading-snug ${theme.cardSub}`}>
               扫码接力答题，答完就能解锁你们的合盘结果
             </p>
           </div>
@@ -206,13 +236,13 @@ export default function InvitePage() {
           <div className="grid grid-cols-2 gap-2.5">
             <button
               onClick={handleShare}
-              className="h-12 rounded-xl bg-gradient-to-r from-rose-400 to-pink-400 text-white text-sm font-semibold shadow-lg shadow-rose-200"
+              className={`h-12 rounded-xl ${theme.primary} text-white text-sm font-semibold shadow-lg`}
             >
               发名片给 TA
             </button>
             <button
               onClick={handleCopy}
-              className="h-12 rounded-xl bg-white/85 border border-rose-100 text-rose-600 text-sm font-medium"
+              className={`h-12 rounded-xl bg-white/85 border ${theme.secondary} text-sm font-medium`}
             >
               {copied ? '✓ 链接已复制' : '复制邀请链接'}
             </button>
@@ -234,14 +264,14 @@ export default function InvitePage() {
         <div className="flex items-center justify-center gap-3">
           <button
             onClick={handleRestart}
-            className="text-[11px] text-rose-300 min-h-[30px]"
+            className={`text-[11px] ${theme.dim} min-h-[30px]`}
           >
             重新答 →
           </button>
-          <span className="text-rose-200">·</span>
+          <span className={theme.dot}>·</span>
           <button
             onClick={handleQuit}
-            className="text-[11px] text-rose-300 min-h-[30px]"
+            className={`text-[11px] ${theme.dim} min-h-[30px]`}
           >
             先离开 →
           </button>
