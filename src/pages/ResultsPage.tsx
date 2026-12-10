@@ -224,18 +224,21 @@ export default function ResultsPage() {
         </p>
 
         <div className="space-y-3 w-full">
-          <button
-            onClick={() => setPosterOpen(true)}
-            className={`w-full h-14 rounded-2xl font-semibold text-white ${theme.page.primaryBtn}`}
-          >
-            生成海报
-          </button>
-          <button
-            onClick={handleCopy}
-            className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
-          >
-            {copied ? '已复制 ✓' : '复制小红书文案'}
-          </button>
+          {/* 生成海报 + 复制文案 并列 */}
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => setPosterOpen(true)}
+              className={`h-14 rounded-2xl font-semibold text-white ${theme.page.primaryBtn}`}
+            >
+              生成海报
+            </button>
+            <button
+              onClick={handleCopy}
+              className={`h-14 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
+            >
+              {copied ? '已复制 ✓' : '复制文案'}
+            </button>
+          </div>
           <button
             onClick={() => setReportOpen(true)}
             className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
@@ -244,7 +247,7 @@ export default function ResultsPage() {
           </button>
           <button
             onClick={handleRestart}
-            className={`w-full text-center text-sm ${theme.page.subtext} min-h-[40px]`}
+            className={`w-full h-12 rounded-2xl font-medium ${theme.page.card} ${theme.page.cardBorder} ${theme.page.text}`}
           >
             重新开始
           </button>

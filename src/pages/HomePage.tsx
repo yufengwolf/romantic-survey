@@ -62,7 +62,7 @@ export default function HomePage() {
       <FloatingHearts />
 
       <div className="relative z-10 flex-1 flex items-center justify-center px-6 py-10">
-        <div className="w-full max-w-sm">
+        <div className="w-full">
           {/* 标题与入口 */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}

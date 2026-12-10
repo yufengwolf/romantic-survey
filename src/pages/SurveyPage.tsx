@@ -248,7 +248,7 @@ export default function SurveyPage() {
 
   return (
     <div className={`h-full overflow-hidden ${theme.bg} flex flex-col`}>
-      <div className="flex-1 min-h-0 w-full max-w-md mx-auto px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col">
+      <div className="flex-1 min-h-0 w-full px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col">
         {/* 顶部：身份 + 当前维度 + 退出 + 进度 */}
         <div className="shrink-0 mb-4">
           {/* 给右上角 MusicControl 留空间，防止退出按钮被挡住 */}

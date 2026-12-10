@@ -127,7 +127,7 @@ export default function InvitePage() {
     }
     if (!shared) {
       const ok = copyFallback(fullText)
-      setShareTip(ok ? '名片和链接已复制，发给 TA 解锁你们的合盘结果' : '复制失败，请手动长按下方链接')
+      setShareTip(ok ? '名片和链接已复制，发给 TA 解锁你们的合盘结果' : '复制失败，请重试')
       setTimeout(() => setShareTip(null), 3000)
     }
   }
@@ -154,7 +154,7 @@ export default function InvitePage() {
     <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-4">
       {/* 本页内容较多（名片+二维码+操作），允许更低缩放兜底，避免矮屏裁切 */}
       <FitHeight className="w-full flex-1" minScale={0.5}>
-      <div className="w-full max-w-sm mx-auto flex flex-col">
+      <div className="w-full flex flex-col">
         {/* 标题区 */}
         <motion.div
           initial={{ opacity: 0, y: -12 }}
@@ -163,21 +163,21 @@ export default function InvitePage() {
         >
           {mode === 'lan' ? (
             <>
-              <div className="text-3xl mb-2">📡</div>
-              <h1 className="text-2xl font-bold text-rose-950 mb-1">
+              <div className="text-4xl mb-2">📡</div>
+              <h1 className="text-[28px] font-bold text-rose-950 mb-1.5">
                 同 WiFi 下，叫 TA 扫一下就能接力
               </h1>
-              <p className="text-sm text-rose-400">
+              <p className="text-base text-rose-400">
                 你的个人名片已生成，叫 TA 扫码接力解锁合盘
               </p>
             </>
           ) : (
             <>
-              <div className="text-3xl mb-2">💗</div>
-              <h1 className="text-2xl font-bold text-rose-950 mb-1">
+              <div className="text-4xl mb-2">💗</div>
+              <h1 className="text-[28px] font-bold text-rose-950 mb-1.5">
                 完成啦，先看看你是哪一种
               </h1>
-              <p className="text-sm text-rose-400">
+              <p className="text-base text-rose-400">
                 你的 25 题答案已经变成一张个人关系名片
               </p>
             </>
@@ -200,50 +200,43 @@ export default function InvitePage() {
           transition={{ delay: 0.1 }}
           className="bg-white/90 backdrop-blur-sm border border-rose-100 rounded-3xl p-5 mb-4 flex flex-col items-center shadow-[0_20px_44px_-22px_rgba(190,24,93,0.4)]"
         >
-          <div className="bg-white rounded-2xl p-2.5 border border-rose-50 shadow-sm mb-3">
+          <div className="bg-white rounded-2xl p-3 border border-rose-50 shadow-sm mb-3">
             <QRCodeSVG
               value={inviteUrl}
-              size={150}
+              size={172}
               level="M"
               includeMargin={false}
               fgColor="#5C4033"
             />
           </div>
-          <p className="text-xs text-rose-400 text-center">
+          <p className="text-sm text-rose-400 text-center">
             把名片和链接发给 TA，一起解锁你们的合盘结果
           </p>
         </motion.div>
 
-        {/* 操作按钮 */}
+        {/* 操作按钮：两大操作并列，腾出的空间给上方名片/二维码 */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="space-y-3"
         >
-          <button
-            onClick={handleShare}
-            className="w-full h-14 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-400 text-white text-lg font-semibold shadow-lg shadow-rose-200"
-          >
-            发名片给 TA
-          </button>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={handleShare}
+              className="h-14 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-400 text-white text-base font-semibold shadow-lg shadow-rose-200"
+            >
+              发名片给 TA
+            </button>
 
-          <button
-            onClick={handleCopy}
-            className="w-full h-12 rounded-2xl bg-white/85 border border-rose-100 text-rose-600 font-medium"
-          >
-            {copied ? '✓ 链接已复制' : '复制邀请链接'}
-          </button>
-
-          {/* 链接预览（可长按复制）；极矮屏隐藏，靠复制按钮即可 */}
-          <div className="bg-white/70 rounded-xl p-3 border border-rose-50 [@media(max-height:650px)]:hidden">
-            <p className="text-[11px] text-rose-300 mb-1">邀请链接</p>
-            <p className="text-[11px] text-rose-600 break-all select-all">
-              {inviteUrl}
-            </p>
+            <button
+              onClick={handleCopy}
+              className="h-14 rounded-2xl bg-white/85 border border-rose-100 text-rose-600 text-base font-medium"
+            >
+              {copied ? '✓ 链接已复制' : '复制邀请链接'}
+            </button>
           </div>
 
-          <div className="h-4 text-center">
+          <div className="h-5 mt-2 text-center">
             {shareTip && (
               <motion.span
                 initial={{ opacity: 0, y: -4 }}

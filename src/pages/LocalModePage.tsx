@@ -65,7 +65,7 @@ export default function LocalModePage() {
   return (
     <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-6">
       <FitHeight className="w-full flex-1">
-      <div className="w-full max-w-sm mx-auto">
+      <div className="w-full">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
