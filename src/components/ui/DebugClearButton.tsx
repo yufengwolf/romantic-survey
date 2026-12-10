@@ -1,21 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useSurveyStore, useResultsStore, useConnectionStore, useHistoryStore, useAudioStore } from '@/store'
-
-/** 需要清空的持久化键，与 store 里的 persist name 保持一致 */
-const STORAGE_KEYS = [
-  'survey-storage',
-  'results-storage',
-  'companion-history-storage',
-  'audio-settings',
-]
+import { clearAllLocalData } from '@/services/localData'
 
 /**
  * 调试用「清空本机数据」入口。
  *
  * 只在 URL 带 ?debug=1 时显示，且放在画布左上角的极不显眼位置（小、半透明）。
- * 普通用户永远看不到；调试/自测时可一键清掉所有旧答题、历史、昵称数据，
- * 解决「旧数据清不掉、一直显示保存」的问题。
+ * 普通用户用首页的「清空本机数据」按钮；这里是调试/自测的快捷入口。
+ * 两者共用 clearAllLocalData。
  */
 export function DebugClearButton() {
   const navigate = useNavigate()
@@ -26,19 +18,7 @@ export function DebugClearButton() {
   if (!debug) return null
 
   const handleClear = () => {
-    STORAGE_KEYS.forEach((key) => {
-      try {
-        localStorage.removeItem(key)
-      } catch {
-        // 隐私模式下 localStorage 可能不可写，忽略
-      }
-    })
-    // 同步清空内存态，避免未 reload 前残留
-    useSurveyStore.getState().fullReset()
-    useResultsStore.getState().reset()
-    useConnectionStore.getState().reset()
-    useHistoryStore.getState().clear()
-    useAudioStore.getState().setPlaying(false)
+    clearAllLocalData()
     setConfirming(false)
     setDone(true)
     navigate('/', { replace: true })

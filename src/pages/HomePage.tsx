@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { sections } from '@/data/questions'
 import { useHistoryStore } from '@/store'
 import { buildRetestHint } from '@/services/history'
+import { clearAllLocalData } from '@/services/localData'
 
 // 飘浮爱心装饰
 function FloatingHearts() {
@@ -38,8 +39,17 @@ function FloatingHearts() {
 export default function HomePage() {
   const navigate = useNavigate()
   const [shareTip, setShareTip] = useState<string | null>(null)
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [cleared, setCleared] = useState(false)
   const snapshots = useHistoryStore((s) => s.snapshots)
   const retest = buildRetestHint(snapshots)
+
+  const handleClear = () => {
+    clearAllLocalData()
+    setConfirmClear(false)
+    setCleared(true)
+    window.setTimeout(() => window.location.reload(), 350)
+  }
 
   const handleShare = async () => {
     const url = window.location.href
@@ -158,6 +168,42 @@ export default function HomePage() {
               <p className="text-xs text-rose-300">
                 预计 5-10 分钟 · 数据只留在你们自己的设备里
               </p>
+
+              {/* 清空本机数据：面向自测/截图场景，随时回到干净起点 */}
+              <div className="mt-3 min-h-[22px] flex items-center justify-center">
+                {cleared ? (
+                  <motion.span
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="text-[11px] text-emerald-600"
+                  >
+                    已清空，正在回到起点…
+                  </motion.span>
+                ) : confirmClear ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <span className="text-[11px] text-rose-500">清空全部记录？</span>
+                    <button
+                      onClick={handleClear}
+                      className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500 text-white leading-tight"
+                    >
+                      确认
+                    </button>
+                    <button
+                      onClick={() => setConfirmClear(false)}
+                      className="text-[11px] px-2 py-0.5 rounded-full bg-white/80 border border-rose-100 text-rose-400 leading-tight"
+                    >
+                      取消
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmClear(true)}
+                    className="text-[11px] text-rose-300/70 underline underline-offset-2 decoration-rose-200 active:text-rose-400"
+                  >
+                    清空本机数据，重新开始
+                  </button>
+                )}
+              </div>
             </motion.div>
           </motion.div>
         </div>
