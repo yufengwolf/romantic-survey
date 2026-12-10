@@ -151,18 +151,19 @@ export default function InvitePage() {
   if (!inviteUrl) return null
 
   return (
-    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-6">
-      <FitHeight className="w-full flex-1">
+    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-4">
+      {/* 本页内容较多（名片+二维码+操作），允许更低缩放兜底，避免矮屏裁切 */}
+      <FitHeight className="w-full flex-1" minScale={0.5}>
       <div className="w-full max-w-sm mx-auto flex flex-col">
         {/* 标题区 */}
         <motion.div
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6"
+          className="text-center mb-4"
         >
           {mode === 'lan' ? (
             <>
-              <div className="text-4xl mb-3">📡</div>
+              <div className="text-3xl mb-2">📡</div>
               <h1 className="text-2xl font-bold text-rose-950 mb-1">
                 同 WiFi 下，叫 TA 扫一下就能接力
               </h1>
@@ -172,7 +173,7 @@ export default function InvitePage() {
             </>
           ) : (
             <>
-              <div className="text-4xl mb-3">💗</div>
+              <div className="text-3xl mb-2">💗</div>
               <h1 className="text-2xl font-bold text-rose-950 mb-1">
                 完成啦，先看看你是哪一种
               </h1>
@@ -184,7 +185,7 @@ export default function InvitePage() {
         </motion.div>
 
         {report && (
-          <div className="mb-5">
+          <div className="mb-4">
             <SoloReportCard
               report={report}
               selfName={participant === 'A' ? names.a : names.b}
@@ -197,12 +198,12 @@ export default function InvitePage() {
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.1 }}
-          className="bg-white/90 backdrop-blur-sm border border-rose-100 rounded-3xl p-6 mb-6 flex flex-col items-center shadow-[0_20px_44px_-22px_rgba(190,24,93,0.4)]"
+          className="bg-white/90 backdrop-blur-sm border border-rose-100 rounded-3xl p-5 mb-4 flex flex-col items-center shadow-[0_20px_44px_-22px_rgba(190,24,93,0.4)]"
         >
-          <div className="bg-white rounded-2xl p-3 border border-rose-50 shadow-sm mb-4">
+          <div className="bg-white rounded-2xl p-2.5 border border-rose-50 shadow-sm mb-3">
             <QRCodeSVG
               value={inviteUrl}
-              size={200}
+              size={150}
               level="M"
               includeMargin={false}
               fgColor="#5C4033"
@@ -234,8 +235,8 @@ export default function InvitePage() {
             {copied ? '✓ 链接已复制' : '复制邀请链接'}
           </button>
 
-          {/* 链接预览（可长按复制） */}
-          <div className="bg-white/70 rounded-xl p-3 border border-rose-50">
+          {/* 链接预览（可长按复制）；极矮屏隐藏，靠复制按钮即可 */}
+          <div className="bg-white/70 rounded-xl p-3 border border-rose-50 [@media(max-height:650px)]:hidden">
             <p className="text-[11px] text-rose-300 mb-1">邀请链接</p>
             <p className="text-[11px] text-rose-600 break-all select-all">
               {inviteUrl}
@@ -255,19 +256,20 @@ export default function InvitePage() {
           </div>
         </motion.div>
 
-        {/* 次要操作：重新答题 + 先离开 */}
-        <div className="mt-auto pt-6 flex flex-col items-center gap-2">
+        {/* 次要操作：合并为一行，节省矮屏空间 */}
+        <div className="mt-auto pt-2 flex items-center justify-center gap-3">
           <button
             onClick={handleRestart}
-            className="text-xs text-rose-300 min-h-[36px]"
+            className="text-xs text-rose-300 min-h-[34px]"
           >
-            这题答得不满意，我重新答 →
+            重新答 →
           </button>
+          <span className="text-rose-200">·</span>
           <button
             onClick={handleQuit}
-            className="text-xs text-rose-300 min-h-[36px]"
+            className="text-xs text-rose-300 min-h-[34px]"
           >
-            先去忙别的，下次再来 →
+            先离开 →
           </button>
         </div>
       </div>

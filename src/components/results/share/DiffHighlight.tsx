@@ -16,7 +16,8 @@ export function DiffHighlight({
   names,
   onOpenReport,
 }: DiffHighlightProps) {
-  const items = comparison.discussionItems.slice(0, 3)
+  // 只展示 2 条最值得聊的：完整讨论在报告里。过多卡片在矮屏会挤到与底部链接重叠。
+  const items = comparison.discussionItems.slice(0, 2)
   const total = comparison.totalDifference
   // 逐题几乎一致但总分差很大：这是打分尺度差，不是认知分歧
   const scaleGap =
@@ -119,7 +120,7 @@ export function DiffHighlight({
             onClick={onOpenReport}
             className={`w-full text-center text-sm underline ${theme.page.subtext} min-h-[44px]`}
           >
-            还有 {Math.max(comparison.discussionItems.length - 3, 0)} 个话题，查看完整报告 →
+            还有 {Math.max(comparison.discussionItems.length - 2, 0)} 个话题，查看完整报告 →
           </button>
         </div>
       )}

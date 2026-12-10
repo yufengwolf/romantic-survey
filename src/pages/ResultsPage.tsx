@@ -269,12 +269,12 @@ export default function ResultsPage() {
         )}
       </AnimatePresence>
 
-      {/* 顶栏 */}
-      <div className="shrink-0 flex items-center justify-between px-5 pt-4">
-        <h1 className={`font-semibold ${theme.page.text}`}>
+      {/* 顶栏：长昵称截断，保证分享/主题按钮不被挤压变形 */}
+      <div className="shrink-0 flex items-center justify-between gap-2 px-5 pt-4">
+        <h1 className={`flex-1 min-w-0 truncate font-semibold ${theme.page.text}`}>
           {names.a || 'A'} ♥ {names.b || 'B'}
         </h1>
-        <div className="flex items-center gap-1 mr-10">
+        <div className="flex items-center gap-1 mr-10 shrink-0">
           <button
             onClick={() => setPosterOpen(true)}
             className={`h-9 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 ${theme.page.primaryBtn}`}
