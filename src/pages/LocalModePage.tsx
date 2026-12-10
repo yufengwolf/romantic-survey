@@ -63,62 +63,58 @@ export default function LocalModePage() {
   }
 
   return (
-    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-6">
-      <FitHeight className="w-full flex-1">
+    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-5 py-3">
+      <FitHeight className="w-full flex-1" minScale={0.7}>
       <div className="w-full">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-3"
+          className="space-y-2.5"
         >
           {/* 完成提示（按先答者主题色） */}
           <div
-            className={`rounded-2xl px-5 py-4 text-center ${
+            className={`rounded-xl px-4 py-2.5 text-center ${
               doneWho === 'A'
                 ? 'bg-sky-50 border border-sky-200 text-sky-800'
                 : 'bg-rose-50 border border-rose-200 text-rose-800'
             }`}
           >
-            <div className="text-2xl mb-1">✓</div>
-            <div className="font-semibold text-sm">
-              {labelOf(doneWho)} 已完成 25 题
+            <div className="text-sm font-semibold">
+              ✓ {labelOf(doneWho)} 已完成 25 题
             </div>
-            <div className="text-xs opacity-80 mt-1">
-              先看看你的名片，再交给 {labelOf(secondWho)}
+            <div className="text-[11px] opacity-80 mt-0.5">
+              看看名片，再交给 {labelOf(secondWho)}
             </div>
           </div>
 
-          {report && (
-            <div className="pt-2">
-              <SoloReportCard report={report} selfName={labelOf(doneWho)} />
-            </div>
-          )}
-
-          <button
-            onClick={handleCopySolo}
-            className="w-full h-11 rounded-2xl border border-rose-200 bg-white/85 text-sm font-medium text-rose-500"
-          >
-            {copied ? '名片已复制 ✓' : '复制我的关系名片'}
-          </button>
+          {report && <SoloReportCard report={report} selfName={labelOf(doneWho)} />}
 
           {/* 继续答题按钮（按后答者主题色） */}
           <button
             onClick={handleStartSecond}
-            className={`w-full h-14 rounded-2xl text-white text-lg font-semibold shadow-lg ${
+            className={`w-full h-12 rounded-xl text-white text-base font-semibold shadow-lg ${
               secondWho === 'A'
                 ? 'bg-gradient-to-r from-sky-400 to-indigo-400 shadow-sky-200'
                 : 'bg-gradient-to-r from-rose-400 to-pink-400 shadow-rose-200'
             }`}
           >
-            {labelOf(secondWho)} 开始答题
+            {labelOf(secondWho)} 开始答题 →
           </button>
 
-          <button
-            onClick={handleRestart}
-            className="w-full text-center text-sm text-rose-400 min-h-[44px]"
-          >
-            重新开始（两人都重来）
-          </button>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={handleCopySolo}
+              className="h-10 rounded-xl border border-rose-200 bg-white/85 text-xs font-medium text-rose-500"
+            >
+              {copied ? '名片已复制 ✓' : '复制我的名片'}
+            </button>
+            <button
+              onClick={handleRestart}
+              className="h-10 rounded-xl border border-rose-200 bg-white/85 text-xs font-medium text-rose-400"
+            >
+              重新开始
+            </button>
+          </div>
         </motion.div>
       </div>
       </FitHeight>

@@ -151,97 +151,78 @@ export default function InvitePage() {
   if (!inviteUrl) return null
 
   return (
-    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-6 py-4">
-      {/* 本页内容较多（名片+二维码+操作），允许更低缩放兜底，避免矮屏裁切 */}
-      <FitHeight className="w-full flex-1" minScale={0.5}>
-      <div className="w-full flex flex-col">
-        {/* 标题区 */}
+    <div className="h-full overflow-hidden bg-gradient-to-b from-rose-50 via-orange-50 to-rose-100 flex flex-col px-5 py-3">
+      <FitHeight className="w-full flex-1" minScale={0.7}>
+      <div className="w-full flex flex-col gap-3">
+        {/* 标题：一行说清，字号克制 */}
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-4"
+          className="text-center"
         >
-          {mode === 'lan' ? (
-            <>
-              <div className="text-4xl mb-2">📡</div>
-              <h1 className="text-[28px] font-bold text-rose-950 mb-1.5">
-                同 WiFi 下，叫 TA 扫一下就能接力
-              </h1>
-              <p className="text-base text-rose-400">
-                你的个人名片已生成，叫 TA 扫码接力解锁合盘
-              </p>
-            </>
-          ) : (
-            <>
-              <div className="text-4xl mb-2">💗</div>
-              <h1 className="text-[28px] font-bold text-rose-950 mb-1.5">
-                完成啦，先看看你是哪一种
-              </h1>
-              <p className="text-base text-rose-400">
-                你的 25 题答案已经变成一张个人关系名片
-              </p>
-            </>
-          )}
+          <h1 className="text-lg font-bold text-rose-950">
+            {mode === 'lan' ? '📡 扫码接力，解锁合盘' : '💗 答完了，邀请 TA 接力'}
+          </h1>
+          <p className="mt-0.5 text-xs text-rose-400">先看看你的名片，再叫 TA 来答</p>
         </motion.div>
 
         {report && (
-          <div className="mb-4">
-            <SoloReportCard
-              report={report}
-              selfName={participant === 'A' ? names.a : names.b}
-            />
-          </div>
+          <SoloReportCard
+            report={report}
+            selfName={participant === 'A' ? names.a : names.b}
+          />
         )}
 
-        {/* 二维码卡 */}
+        {/* 二维码 + 说明：左右并列，压缩高度 */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-white/90 backdrop-blur-sm border border-rose-100 rounded-3xl p-5 mb-4 flex flex-col items-center shadow-[0_20px_44px_-22px_rgba(190,24,93,0.4)]"
+          className="bg-white/90 backdrop-blur-sm border border-rose-100 rounded-2xl p-3 flex items-center gap-3 shadow-[0_20px_44px_-22px_rgba(190,24,93,0.4)]"
         >
-          <div className="bg-white rounded-2xl p-3 border border-rose-50 shadow-sm mb-3">
+          <div className="shrink-0 bg-white rounded-lg p-1.5 border border-rose-50">
             <QRCodeSVG
               value={inviteUrl}
-              size={172}
+              size={92}
               level="M"
               includeMargin={false}
               fgColor="#5C4033"
             />
           </div>
-          <p className="text-sm text-rose-400 text-center">
-            把名片和链接发给 TA，一起解锁你们的合盘结果
-          </p>
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-rose-900">让 TA 扫一下</div>
+            <p className="mt-1 text-[11px] leading-snug text-rose-400">
+              扫码接力答题，答完就能解锁你们的合盘结果
+            </p>
+          </div>
         </motion.div>
 
-        {/* 操作按钮：两大操作并列，腾出的空间给上方名片/二维码 */}
+        {/* 操作按钮：两大操作并列 */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               onClick={handleShare}
-              className="h-14 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-400 text-white text-base font-semibold shadow-lg shadow-rose-200"
+              className="h-12 rounded-xl bg-gradient-to-r from-rose-400 to-pink-400 text-white text-sm font-semibold shadow-lg shadow-rose-200"
             >
               发名片给 TA
             </button>
-
             <button
               onClick={handleCopy}
-              className="h-14 rounded-2xl bg-white/85 border border-rose-100 text-rose-600 text-base font-medium"
+              className="h-12 rounded-xl bg-white/85 border border-rose-100 text-rose-600 text-sm font-medium"
             >
               {copied ? '✓ 链接已复制' : '复制邀请链接'}
             </button>
           </div>
-
-          <div className="h-5 mt-2 text-center">
+          <div className="h-4 mt-1 text-center">
             {shareTip && (
               <motion.span
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-xs text-emerald-600"
+                className="text-[11px] text-emerald-600"
               >
                 {shareTip}
               </motion.span>
@@ -249,18 +230,18 @@ export default function InvitePage() {
           </div>
         </motion.div>
 
-        {/* 次要操作：合并为一行，节省矮屏空间 */}
-        <div className="mt-auto pt-2 flex items-center justify-center gap-3">
+        {/* 次要操作 */}
+        <div className="flex items-center justify-center gap-3">
           <button
             onClick={handleRestart}
-            className="text-xs text-rose-300 min-h-[34px]"
+            className="text-[11px] text-rose-300 min-h-[30px]"
           >
             重新答 →
           </button>
           <span className="text-rose-200">·</span>
           <button
             onClick={handleQuit}
-            className="text-xs text-rose-300 min-h-[34px]"
+            className="text-[11px] text-rose-300 min-h-[30px]"
           >
             先离开 →
           </button>
